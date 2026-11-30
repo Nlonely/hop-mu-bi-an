@@ -32,6 +32,7 @@ export default function OlympiaBoard({ onExit }) {
   const [question, setQuestion] = useState(null);
   const [selected, setSelected] = useState(null);
   const [answered, setAnswered] = useState(false);
+  const [autoTeam, setAutoTeam] = useState(null);
 
   const questionFor = (teamIdx) =>
     OLYMPIA_QUESTIONS.filter((q) => q.team === teamIdx && !used.has(q.id));
@@ -65,6 +66,25 @@ export default function OlympiaBoard({ onExit }) {
     } else {
       sound.playWrong();
     }
+    if (autoTeam === activeTeam) {
+      setTimeout(() => {
+        const pool = questionFor(activeTeam);
+        if (pool.length === 0) { setAutoTeam(null); setQuestion(null); return; }
+        pickQuestion(activeTeam);
+      }, 2600);
+    }
+  };
+
+  const startAuto = (teamIdx) => {
+    sound.playClick();
+    setAutoTeam(teamIdx);
+    if (question && activeTeam === teamIdx) return;
+    pickQuestion(teamIdx);
+  };
+
+  const stopAuto = () => {
+    sound.playClick();
+    setAutoTeam(null);
   };
 
   const perTeamRemaining = (i) => questionFor(i).length;
@@ -144,16 +164,30 @@ export default function OlympiaBoard({ onExit }) {
                 <span className={`text-sm font-extrabold ${c.text}`}>{t.name}</span>
                 <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br text-white text-xs font-extrabold {c.bg}">{i + 1}</span>
               </div>
-              <div className="mt-2 font-display text-3xl font-extrabold">{t.score}đ</div>
+              <div className="mt-2 flex items-center gap-2">
+                <span className="font-display text-3xl font-extrabold">{t.score}đ</span>
+                {autoTeam === i && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300 animate-pulse">
+                    ● Auto
+                  </span>
+                )}
+              </div>
               <div className="mb-2 mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                 <div className={`h-full rounded-full bg-gradient-to-r ${c.bg}`} style={{ width: `${((15 - remaining) / 15) * 100}%` }} />
               </div>
-              <button
-                onClick={() => pickQuestion(i)}
-                disabled={remaining === 0}
-                className={`mt-2 w-full rounded-xl py-2 text-xs font-extrabold text-white transition bg-gradient-to-r ${c.bg} hover:brightness-110 disabled:opacity-40`}>
-                {remaining === 0 ? 'Đã hết câu' : question ? `Chọn câu (còn ${remaining})` : 'Chọn câu hỏi'}
-              </button>
+              {autoTeam === i ? (
+                <button onClick={stopAuto}
+                  className="mt-2 w-full rounded-xl border-2 border-rose-400 bg-rose-500/20 py-2 text-xs font-extrabold text-rose-300 transition hover:bg-rose-500/40">
+                  ⏸ Dừng Auto
+                </button>
+              ) : (
+                <button
+                  onClick={() => startAuto(i)}
+                  disabled={remaining === 0}
+                  className={`mt-2 w-full rounded-xl py-2 text-xs font-extrabold text-white transition bg-gradient-to-r ${c.bg} hover:brightness-110 disabled:opacity-40`}>
+                  {remaining === 0 ? 'Đã hết câu' : autoTeam !== null ? `Chọn câu (còn ${remaining})` : '▶ Auto (tự chạy)'}
+                </button>
+              )}
             </div>
           );
         })}
