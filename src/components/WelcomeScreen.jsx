@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { BG_THEMES } from '../data/themes';
 
-export default function WelcomeScreen({ theme, onChangeTheme, muted, onToggleMute, uiStyle, onToggleUiStyle, onStart }) {
+export default function WelcomeScreen({ theme, onChangeTheme, muted, onToggleMute, uiStyle, onToggleUiStyle, onStart, onStartOlympia }) {
   const rootRef = useRef(null);
   const [showSettings, setShowSettings] = useState(false);
 
@@ -152,8 +152,9 @@ export default function WelcomeScreen({ theme, onChangeTheme, muted, onToggleMut
               <Play className="h-6 w-6 fill-current" /> Bắt đầu <ChevronRight className="h-6 w-6" />
             </motion.button>
             <motion.button whileHover={{ scale: 1.05, y: -3 }} whileTap={{ scale: 0.95 }}
+              onClick={onStartOlympia}
               className="glass-hud inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-game text-lg font-extrabold text-amber-100 text-glow-white transition hover:bg-white/20">
-              Xem hướng dẫn
+              <Trophy className="h-5 w-5 text-amber-300" /> Mode Olympia
             </motion.button>
           </div>
 

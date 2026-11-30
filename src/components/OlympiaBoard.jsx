@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { Play, CheckCircle2, XCircle, Trophy, Users, Sparkles } from 'lucide-react';
+import { OLYMPIA_QUESTIONS, OLYMPIA_PER_TEAM } from '../data/olympia';
+import { sound } from '../utils/sound';
+
+const TEAM_COLORS = [
+  { bg: 'from-rose-500 to-orange-500', ring: 'ring-rose-400', text: 'text-rose-400' },
+  { bg: 'from-sky-500 to-cyan-500', ring: 'ring-sky-400', text: 'text-sky-400' },
+  { bg: 'from-emerald-500 to-teal-500', ring: 'ring-emerald-400', text: 'text-emerald-400' },
+  { bg: 'from-violet-500 to-fuchsia-500', ring: 'ring-violet-400', text: 'text-violet-400' },
+];
+
+export default function OlympiaBoard({ onExit }) {
+  const [phase, setPhase] = useState('setup');
+  const [teams, setTeams] = useState([
+    { name: 'Đội 1', score: 0 },
+    { name: 'Đội 2', score: 0 },
+    { name: 'Đội 3', score: 0 },
+    { name: 'Đội 4', score: 0 },
+  ]);
+  const [used, setUsed] = useState(new Set());
+  const [activeTeam, setActiveTeam] = useState(0);
+  const [question, setQuestion] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+
+  const questionFor = (teamIdx) =>
+    OLYMPIA_QUESTIONS.filter((q) => q.team === teamIdx && !used.has(q.id));
+
+  const startGame = () => {
+    sound.playClick();
+    setPhase('playing');
+  };
+
+  const pickQuestion = (teamIdx) => {
+    const pool = questionFor(teamIdx);
+    if (pool.length === 0) { sound.playWrong(); return; }
+    const q = pool[Math.floor(Math.random() * pool.length)];
+    setUsed((prev) => new Set(prev).add(q.id));
+    setActiveTeam(teamIdx);
+    setQuestion(q);
+    setSelected(null);
+    setAnswered(false);
+    sound.playClick();
+  };
+
+  const answer = (idx) => {
+    if (answered) return;
+    setSelected(idx);
+    setAnswered(true);
+    const correct = idx === question.answer;
+    if (correct) {
+      sound.playCorrect();
+      confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
+      setTeams((prev) => prev.map((t, i) => (i === activeTeam ? { ...t, score: t.score + 20 } : t)));
+    } else {
+      sound.playWrong();
+    }
+  };
+
+  const perTeamRemaining = (i) => questionFor(i).length;
+
+  if (phase === 'setup') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xl">
+        <motion.div initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-2xl rounded-3xl border border-white/20 bg-slate-900 modal-glass p-6 text-white shadow-2xl">
+          <div className="mb-4 flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950">
+              <Trophy className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-game text-xl font-extrabold">Mode Olympia</h2>
+              <p className="text-xs text-slate-400">Lập 4 đội • mỗi đội 15 câu vận dụng/nâng cao • không đếm giờ</p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {teams.map((t, i) => {
+              const c = TEAM_COLORS[i];
+              return (
+                <div key={i} className={`rounded-2xl border border-white/10 bg-gradient-to-br ${c.bg} p-4`}>
+                  <input
+                    value={t.name}
+                    onChange={(e) => setTeams((prev) => prev.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))}
+                    className="w-full rounded-xl border border-white/40 bg-white/20 px-3 py-2 text-sm font-extrabold text-white placeholder-white/70 outline-none focus:border-white"
+                    placeholder={`Đội ${i + 1}`}
+                  />
+                  <div className="mt-2 flex items-center justify-between text-xs font-bold text-white/90">
+                    <span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" /> {OLYMPIA_PER_TEAM} câu</span>
+                    <span>0đ</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 flex gap-3">
+            <button onClick={startGame}
+              className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:scale-[1.02]">
+              <Play className="h-4 w-4" /> Bắt đầu Olympia
+            </button>
+            <button onClick={onExit}
+              className="rounded-2xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-bold text-slate-300 hover:bg-white/20">
+              Hủy
+            </button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950">
+            <Trophy className="h-4 w-4" />
+          </span>
+          <h2 className="font-game text-xl font-extrabold text-white">Olympia</h2>
+          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">Không đếm giờ</span>
+        </div>
+        <button onClick={onExit} className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-white/20">
+          Thoát Olympia
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {teams.map((t, i) => {
+          const c = TEAM_COLORS[i];
+          const remaining = perTeamRemaining(i);
+          return (
+            <div key={i} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-white transition ${activeTeam === i ? `ring-2 ${c.ring}` : ''}`}>
+              <div className="flex items-center justify-between">
+                <span className={`text-sm font-extrabold ${c.text}`}>{t.name}</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br text-white text-xs font-extrabold {c.bg}">{i + 1}</span>
+              </div>
+              <div className="mt-2 font-display text-3xl font-extrabold">{t.score}đ</div>
+              <div className="mb-2 mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className={`h-full rounded-full bg-gradient-to-r ${c.bg}`} style={{ width: `${((15 - remaining) / 15) * 100}%` }} />
+              </div>
+              <button
+                onClick={() => pickQuestion(i)}
+                disabled={remaining === 0}
+                className={`mt-2 w-full rounded-xl py-2 text-xs font-extrabold text-white transition bg-gradient-to-r ${c.bg} hover:brightness-110 disabled:opacity-40`}>
+                {remaining === 0 ? 'Đã hết câu' : question ? `Chọn câu (còn ${remaining})` : 'Chọn câu hỏi'}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+
+      <AnimatePresence>
+        {question && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
+            className="mt-6 rounded-3xl border border-white/15 bg-slate-900/70 p-6 text-white shadow-2xl backdrop-blur-md">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold bg-gradient-to-r ${TEAM_COLORS[activeTeam].bg}`}>
+                {teams[activeTeam].name}
+              </span>
+              <span className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold text-slate-300">{question.difficulty}</span>
+              <span className="rounded-lg bg-white/10 px-2.5 py-1 text-xs font-bold text-slate-300">{question.topic}</span>
+            </div>
+            <h3 className="font-display text-lg font-extrabold leading-snug">{question.question}</h3>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {question.options.map((opt, idx) => {
+                let cls = 'border-white/15 bg-white/5 text-slate-200 hover:border-amber-400';
+                if (answered) {
+                  if (idx === question.answer) cls = 'border-emerald-400 bg-emerald-500/15 text-emerald-200 font-bold';
+                  else if (idx === selected) cls = 'border-rose-400 bg-rose-500/15 text-rose-200';
+                  else cls = 'border-white/10 bg-white/5 text-slate-500';
+                }
+                return (
+                  <button key={idx} disabled={answered} onClick={() => answer(idx)}
+                    className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left text-sm font-semibold transition ${cls}`}>
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 font-display text-sm font-extrabold text-amber-300">
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>{opt}</span>
+                    {answered && idx === question.answer && <CheckCircle2 className="ml-auto h-5 w-5 shrink-0 text-emerald-400" />}
+                    {answered && idx === selected && idx !== question.answer && <XCircle className="ml-auto h-5 w-5 shrink-0 text-rose-400" />}
+                  </button>
+                );
+              })}
+            </div>
+            {answered && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+                <div className="mb-1 flex items-center gap-1.5 font-extrabold text-emerald-300">
+                  <Sparkles className="h-4 w-4" /> Giải thích:
+                </div>
+                {question.explanation}
+              </motion.div>
+            )}
+            {answered && (
+              <div className="mt-4 flex gap-3">
+                <button onClick={() => setQuestion(null)}
+                  className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-105">
+                  Đóng câu hỏi
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -7,6 +7,8 @@ import UnboxingModal from './components/UnboxingModal';
 import QuestionModal from './components/QuestionModal';
 import ResultModal from './components/ResultModal';
 import RulesBoard from './components/RulesBoard';
+import OlympiaRules from './components/OlympiaRules';
+import OlympiaBoard from './components/OlympiaBoard';
 import ProgressPopup from './components/ProgressPopup';
 import BottomVillage from './components/BottomVillage';
 import { BG_THEMES } from './data/themes';
@@ -34,6 +36,8 @@ export default function App() {
   const [activeQuestion, setActiveQuestion] = useState(null);
   const [showSummary, setShowSummary] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const [gameMode, setGameMode] = useState('normal');
+  const [showOlympiaRules, setShowOlympiaRules] = useState(false);
 
   const baseTfList = TF_SETS[tfSetKey];
   const currentTfList = advancedMode ? [...baseTfList, ...TF_SETS.advanced] : baseTfList;
@@ -43,7 +47,15 @@ export default function App() {
   const handleStart = useCallback(() => {
     sound.playClick();
     setView('game');
+    setGameMode('normal');
     setShowRules(true);
+  }, []);
+
+  const handleStartOlympia = useCallback(() => {
+    sound.playClick();
+    setView('game');
+    setGameMode('olympia');
+    setShowOlympiaRules(true);
   }, []);
 
   const handleOpenBag = useCallback((item, isTrueFalse) => {
@@ -115,7 +127,10 @@ export default function App() {
             uiStyle={uiStyle}
             onToggleUiStyle={() => setUiStyle((v) => (v === 'default' ? 'liquid' : 'default'))}
             onStart={handleStart}
+            onStartOlympia={handleStartOlympia}
           />
+        ) : gameMode === 'olympia' ? (
+          <OlympiaBoard onExit={() => setView('welcome')} />
         ) : (
           <>
             <Navbar
@@ -162,6 +177,10 @@ export default function App() {
 
         {showRules && (
           <RulesBoard onClose={() => setShowRules(false)} />
+        )}
+
+        {showOlympiaRules && (
+          <OlympiaRules onClose={() => setShowOlympiaRules(false)} />
         )}
 
         {unboxingState && (
