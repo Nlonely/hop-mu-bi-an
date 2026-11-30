@@ -33,6 +33,8 @@ export default function OlympiaBoard({ onExit }) {
   const [selected, setSelected] = useState(null);
   const [answered, setAnswered] = useState(false);
   const [autoTeam, setAutoTeam] = useState(null);
+  const [answers, setAnswers] = useState({});
+  const [showReview, setShowReview] = useState(false);
 
   const questionFor = (teamIdx) =>
     OLYMPIA_QUESTIONS.filter((q) => q.team === teamIdx && !used.has(q.id));
@@ -59,6 +61,7 @@ export default function OlympiaBoard({ onExit }) {
     setSelected(idx);
     setAnswered(true);
     const correct = idx === question.answer;
+    setAnswers((prev) => ({ ...prev, [question.id]: { correct, selected: idx, team: activeTeam } }));
     if (correct) {
       sound.playCorrect();
       confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
@@ -88,6 +91,8 @@ export default function OlympiaBoard({ onExit }) {
   };
 
   const perTeamRemaining = (i) => questionFor(i).length;
+  const answeredCount = Object.keys(answers).length;
+  const allDone = answeredCount >= OLYMPIA_QUESTIONS.length;
 
   if (phase === 'setup') {
     return (
@@ -149,9 +154,17 @@ export default function OlympiaBoard({ onExit }) {
           <h2 className="font-game text-xl font-extrabold text-white">Olympia</h2>
           <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">Không đếm giờ</span>
         </div>
-        <button onClick={onExit} className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-white/20">
-          Thoát Olympia
-        </button>
+        <div className="flex items-center gap-2">
+          {allDone && (
+            <button onClick={() => setShowReview(true)}
+              className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110">
+              📋 Xem đáp án & giải thích
+            </button>
+          )}
+          <button onClick={onExit} className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-white/20">
+            Thoát Olympia
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -250,6 +263,72 @@ export default function OlympiaBoard({ onExit }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {showReview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xl">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+            className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-white/20 bg-slate-900 modal-glass text-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 px-6 py-4">
+              <div>
+                <h2 className="font-game text-xl font-extrabold">Đáp án & giải thích Olympia</h2>
+                <p className="text-xs text-slate-400">{answeredCount}/{OLYMPIA_QUESTIONS.length} câu đã trả lời</p>
+              </div>
+              <button onClick={() => setShowReview(false)} className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20">
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-2.5 overflow-y-auto p-5">
+              {teams.map((t, ti) => {
+                const teamQs = OLYMPIA_QUESTIONS.filter((q) => q.team === ti);
+                const teamAnswered = teamQs.filter((q) => answers[q.id]);
+                if (teamAnswered.length === 0) return null;
+                return (
+                  <div key={ti}>
+                    <div className="mb-2 flex items-center gap-2">
+                      <span className={`rounded-lg bg-gradient-to-r ${TEAM_COLORS[ti].bg} px-2.5 py-1 text-xs font-extrabold`}>
+                        {t.name}
+                      </span>
+                      <span className="text-xs text-slate-400">{teamAnswered.length}/{teamQs.length} câu • {t.score}đ</span>
+                    </div>
+                    <div className="space-y-2">
+                      {teamQs.map((q, qi) => {
+                        const a = answers[q.id];
+                        if (!a) return null;
+                        const isCorrect = a.correct;
+                        return (
+                          <div key={q.id} className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
+                            <div className="flex items-start gap-2">
+                              {isCorrect
+                                ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                                : <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />}
+                              <div className="min-w-0">
+                                <div className="text-xs font-bold text-slate-300">
+                                  Câu {qi + 1} • {q.difficulty} • Đáp án: <span className="text-amber-300">{String.fromCharCode(65 + q.answer)}</span>
+                                  {!isCorrect && <span className="text-rose-300"> (chọn {String.fromCharCode(65 + a.selected)})</span>}
+                                </div>
+                                <p className="mt-1 text-sm font-semibold leading-snug">{q.question}</p>
+                                <p className="mt-1.5 text-xs text-emerald-200">{q.explanation}</p>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="border-t border-white/10 p-4 text-center">
+              <button onClick={() => setShowReview(false)}
+                className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-8 py-2.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-105">
+                Đóng
+              </button>
+            </div>
+          </motion.div>
+        </div>
+      )}
     </div>
   );
 }
