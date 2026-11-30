@@ -7,13 +7,17 @@ import { sound } from '../utils/sound';
 const BUFF_ICONS = { Zap, ShieldCheck, Gem, Target };
 
 const SHREDS = [
-  { x: -135, y: -95, r: 210, s: 0.95 },
-  { x: 135, y: -80, r: -170, s: 0.8 },
-  { x: -150, y: 65, r: 145, s: 1.1 },
-  { x: 145, y: 90, r: -195, s: 0.85 },
-  { x: 0, y: -130, r: 120, s: 0.7 },
-  { x: -60, y: 115, r: -110, s: 0.85 },
+  { x: -145, y: -100, r: 220, s: 1.0 },
+  { x: 145, y: -85, r: -180, s: 0.85 },
+  { x: -155, y: 70, r: 150, s: 1.1 },
+  { x: 150, y: 95, r: -200, s: 0.9 },
+  { x: 0, y: -135, r: 125, s: 0.75 },
+  { x: -65, y: 120, r: -115, s: 0.85 },
+  { x: 75, y: -120, r: 165, s: 0.8 },
 ];
+
+const SAWTOOTH_TOP = '0,8 8,0 16,8 24,0 32,8 40,0 48,8 56,0 64,8 72,0 80,8 88,0 96,8 104,0 112,8 120,0 120,10 0,10';
+const SAWTOOTH_BOT = '0,0 120,0 120,2 112,10 104,2 96,10 88,2 80,10 72,2 64,10 56,2 48,10 40,2 32,10 24,2 16,10 8,2 0,10';
 
 export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onClose }) {
   const [stage, setStage] = useState('sealed');
@@ -25,15 +29,15 @@ export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onCl
     setTimeout(() => {
       setStage('burst');
       confetti({
-        particleCount: 120,
-        spread: 110,
-        startVelocity: 42,
+        particleCount: 130,
+        spread: 115,
+        startVelocity: 44,
         origin: { y: 0.48 },
         colors: ['#fbbf24', '#f59e0b', '#fde68a', '#ffffff', '#34d399', '#38bdf8'],
       });
       sound.playCorrect();
       setTimeout(() => setStage('revealed'), 480);
-    }, 620);
+    }, 640);
   };
 
   const bagGrad = isTrueFalse
@@ -43,11 +47,11 @@ export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onCl
       : 'bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 text-white';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-md">
       <motion.div
         initial={{ opacity: 0, scale: 0.88 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="frame-ornate relative w-full max-w-md overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/92 modal-glass p-6 text-center text-white shadow-2xl"
+        className="frame-ornate frame-filigree relative w-full max-w-md overflow-hidden rounded-[2rem] border border-amber-300/40 bg-slate-900/95 modal-glass p-6 text-center text-white shadow-2xl"
       >
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-400" />
         <AnimatePresence mode="wait">
@@ -57,24 +61,24 @@ export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onCl
               animate={
                 stage === 'tearing'
                   ? { rotate: [-3, 3, -4, 4, -2, 2, 0], scale: [1, 1.05, 0.97, 1.08, 1.02, 1.06, 1] }
-                  : { y: [0, -6, 0] }
+                  : { y: [0, -7, 0] }
               }
               transition={stage === 'tearing' ? { duration: 0.58 } : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
               className="relative py-2"
             >
-              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-400/15 px-3.5 py-1 text-xs font-extrabold text-amber-300">
+              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-400/15 px-3.5 py-1 text-xs font-extrabold text-amber-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 {isTrueFalse ? 'TÚI MÙ HUYỀN THOẠI • ĐÚNG/SAI' : `TÚI MÙ BÍ ẨN ${bag.bagCode}`}
               </div>
 
-              <div className="relative mx-auto my-5 h-60 w-48">
+              <div className="relative mx-auto my-5 w-52">
                 {stage === 'burst' && (
                   <>
                     <motion.div
                       initial={{ scale: 0.2, opacity: 0.95 }}
-                      animate={{ scale: 2.4, opacity: 0 }}
+                      animate={{ scale: 2.5, opacity: 0 }}
                       transition={{ duration: 0.45 }}
-                      className="pointer-events-none absolute inset-0 rounded-full bg-amber-300/60 blur-2xl"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-amber-300/65 blur-2xl"
                     />
                     <div className="pointer-events-none absolute inset-0">
                       {SHREDS.map((s, i) => (
@@ -90,45 +94,65 @@ export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onCl
                   </>
                 )}
 
-                {/* Ripping top foil strip */}
+                {/* Ripping top foil strip with sawtooth edge */}
                 <motion.div
                   animate={
                     stage === 'tearing'
-                      ? { x: 42, y: -18, rotate: 18, opacity: 0.9 }
+                      ? { x: 46, y: -20, rotate: 20, opacity: 0.9 }
                       : stage === 'burst'
-                        ? { x: 140, y: -60, rotate: 45, opacity: 0 }
+                        ? { x: 155, y: -68, rotate: 48, opacity: 0 }
                         : { x: 0, y: 0, rotate: 0, opacity: 1 }
                   }
-                  transition={{ duration: 0.48, ease: 'easeOut' }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
                   onClick={handleTear}
-                  className={`relative z-20 flex h-11 w-48 cursor-pointer flex-col justify-between overflow-hidden rounded-t-3xl border-x-4 border-t-4 border-white/90 shadow-lg ${bagGrad}`}
+                  className="relative z-20 cursor-pointer"
                 >
-                  <div className="foil-crimp-top h-2.5 w-full" />
-                  <div className="flex items-center justify-center gap-1.5 border-b-2 border-dashed border-current/45 pb-1 text-[10px] font-extrabold tracking-widest">
-                    <Scissors className="h-3.5 w-3.5" /> XÉ TẠI ĐÂY
+                  <svg viewBox="0 0 120 10" preserveAspectRatio="none" className="h-2.5 w-full text-white/90">
+                    <polygon points={SAWTOOTH_TOP} fill="currentColor" />
+                  </svg>
+                  <div className={`relative flex h-11 w-full flex-col justify-between overflow-hidden border-x-4 border-white/90 shadow-lg ${bagGrad}`}>
+                    <div className="foil-crimp-top h-2.5 w-full" />
+                    <div className="relative flex items-center justify-center gap-1.5 border-b-2 border-dashed border-current/50 pb-1 text-[10px] font-extrabold tracking-widest">
+                      <Scissors className="h-3.5 w-3.5" /> XÉ TẠI ĐÂY
+                      {/* Animated light cut spark moving left-to-right */}
+                      {stage === 'tearing' && (
+                        <motion.span
+                          initial={{ left: '0%', opacity: 1 }}
+                          animate={{ left: '100%', opacity: 0 }}
+                          transition={{ duration: 0.45 }}
+                          className="absolute -bottom-1 h-2.5 w-6 rounded-full bg-white blur-[2px]"
+                        />
+                      )}
+                    </div>
                   </div>
                 </motion.div>
 
                 {/* Main pouch body */}
                 <motion.div
                   onClick={handleTear}
-                  animate={stage === 'burst' ? { scale: 1.22, opacity: 0 } : {}}
-                  className={`foil-shine relative flex h-[12.25rem] w-48 cursor-pointer flex-col items-center justify-between overflow-hidden rounded-b-3xl border-x-4 border-b-4 border-white/90 shadow-2xl transition hover:brightness-105 ${
-                    stage === 'burst' ? 'pointer-events-none' : ''
-                  } ${bagGrad}`}
+                  animate={stage === 'burst' ? { scale: 1.24, opacity: 0 } : {}}
+                  className={stage === 'burst' ? 'pointer-events-none' : 'cursor-pointer'}
                 >
-                  <div className="flex flex-1 flex-col items-center justify-center px-3">
-                    <motion.div
-                      animate={stage === 'tearing' ? { rotate: [-8, 8, -6, 6, 0], scale: [1, 1.1, 0.96, 1.05, 1] } : {}}
-                      transition={{ duration: 0.55 }}
-                      className="rounded-2xl bg-white/20 p-4 ring-2 ring-white/40 backdrop-blur-sm"
-                    >
-                      {isTrueFalse ? <Crown className="h-12 w-12" /> : <Gift className="h-12 w-12" />}
-                    </motion.div>
-                    <div className="mt-3 font-display text-xl font-extrabold">{bag.bagCode}</div>
-                    {bag.topic && <div className="line-clamp-1 text-[11px] font-semibold opacity-90">{bag.topic}</div>}
+                  <div className={`foil-shine relative flex h-[12.5rem] w-full flex-col items-center justify-between overflow-hidden border-x-4 border-white/90 shadow-2xl transition hover:brightness-105 ${bagGrad}`}>
+                    <div className="foil-pattern pointer-events-none absolute inset-0 opacity-40" />
+                    <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-3">
+                      <motion.div
+                        animate={stage === 'tearing' ? { rotate: [-8, 8, -6, 6, 0], scale: [1, 1.1, 0.96, 1.05, 1] } : {}}
+                        transition={{ duration: 0.55 }}
+                        className="rounded-full border border-dashed border-current/40 p-1.5"
+                      >
+                        <div className="rounded-full bg-white/25 p-4 ring-2 ring-white/50 backdrop-blur-sm">
+                          {isTrueFalse ? <Crown className="h-12 w-12" /> : <Gift className="h-12 w-12" />}
+                        </div>
+                      </motion.div>
+                      <div className="mt-3 font-display text-2xl font-extrabold">{bag.bagCode}</div>
+                      {bag.topic && <div className="line-clamp-1 text-[11px] font-semibold opacity-90">{bag.topic}</div>}
+                    </div>
+                    <div className="foil-crimp-bottom relative z-10 h-2.5 w-full" />
                   </div>
-                  <div className="foil-crimp-bottom h-2.5 w-full" />
+                  <svg viewBox="0 0 120 10" preserveAspectRatio="none" className="h-2.5 w-full text-white/90">
+                    <polygon points={SAWTOOTH_BOT} fill="currentColor" />
+                  </svg>
                 </motion.div>
               </div>
 
@@ -158,32 +182,41 @@ export default function UnboxingModal({ bag, isTrueFalse, buff, onComplete, onCl
               transition={{ type: 'spring', stiffness: 190, damping: 15 }}
               className="relative py-2"
             >
-              <motion.div
-                animate={{ scale: [1, 1.18, 1], opacity: [0.45, 0.9, 0.45] }}
-                transition={{ duration: 1.8, repeat: Infinity }}
-                className="pointer-events-none absolute inset-0 mx-auto h-40 w-40 rounded-full bg-amber-400/30 blur-3xl"
-              />
-              <div className="text-xs font-extrabold uppercase tracking-widest text-emerald-400">
-                Đã mở khóa vật phẩm trong túi!
+              {/* Spinning radiant golden starburst behind revealed Buff */}
+              <svg viewBox="0 0 200 200" className="spin-slow pointer-events-none absolute left-1/2 top-1/2 -z-0 h-72 w-72 -translate-x-1/2 -translate-y-1/2 opacity-20">
+                {Array.from({ length: 12 }, (_, idx) => (
+                  <polygon
+                    key={idx}
+                    points="100,4 108,88 100,100 92,88"
+                    fill="#fde047"
+                    transform={`rotate(${idx * 30} 100 100)`}
+                  />
+                ))}
+              </svg>
+
+              <div className="relative z-10">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-emerald-300">
+                  <Sparkles className="h-3.5 w-3.5" /> Đã mở khóa vật phẩm!
+                </div>
+                <motion.div
+                  initial={{ rotate: -14, scale: 0.6 }}
+                  animate={{ rotate: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 210, damping: 12 }}
+                  className={`relative mx-auto my-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br ${buff.color} text-white shadow-2xl ring-4 ring-white/35`}
+                >
+                  {(() => { const Icon = BUFF_ICONS[buff.icon] || Gem; return <Icon className="h-12 w-12" />; })()}
+                </motion.div>
+                <h3 className="font-display text-2xl font-extrabold text-amber-50">{buff.name}</h3>
+                <p className="mt-2 text-sm text-slate-300">{buff.desc}</p>
+                <motion.button
+                  onClick={onComplete}
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
+                  className="btn-gold mt-6 w-full rounded-full py-3.5 text-sm font-extrabold transition"
+                >
+                  MỞ CÂU HỎI NGAY →
+                </motion.button>
               </div>
-              <motion.div
-                initial={{ rotate: -14, scale: 0.6 }}
-                animate={{ rotate: 0, scale: 1 }}
-                transition={{ type: 'spring', stiffness: 210, damping: 12 }}
-                className={`relative mx-auto my-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br ${buff.color} text-white shadow-2xl ring-2 ring-white/40`}
-              >
-                {(() => { const Icon = BUFF_ICONS[buff.icon] || Gem; return <Icon className="h-12 w-12" />; })()}
-              </motion.div>
-              <h3 className="font-display text-2xl font-extrabold text-white">{buff.name}</h3>
-              <p className="mt-2 text-sm text-slate-300">{buff.desc}</p>
-              <motion.button
-                onClick={onComplete}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.96 }}
-                className="btn-gold mt-6 w-full rounded-full py-3.5 text-sm font-extrabold transition"
-              >
-                MỞ CÂU HỎI NGAY →
-              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>

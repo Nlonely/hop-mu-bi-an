@@ -111,7 +111,7 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
         initial={{ opacity: 0, y: 20, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-        className="frame-ornate relative my-auto w-full max-w-3xl overflow-hidden rounded-[2rem] border border-amber-300/30 bg-slate-900/92 modal-glass shadow-2xl shadow-amber-950/40"
+        className="frame-ornate frame-filigree relative my-auto w-full max-w-3xl overflow-hidden rounded-[2rem] border border-amber-300/30 bg-slate-900/92 modal-glass shadow-2xl shadow-amber-950/40"
       >
         {/* Golden top accent line */}
         <div className="h-1 w-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-400" />

@@ -19,7 +19,7 @@ export default function ResultModal({ score, results, totalCount, teams, teamMod
         initial={{ opacity: 0, scale: 0.9, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 240, damping: 22 }}
-        className="frame-ornate relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass p-6 text-center text-white shadow-2xl"
+        className="frame-ornate frame-filigree relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass p-6 text-center text-white shadow-2xl"
       >
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-400" />
         <motion.div

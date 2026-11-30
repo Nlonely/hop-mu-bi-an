@@ -213,7 +213,7 @@ export default function OlympiaBoard({ onExit }) {
                 <motion.div
                   animate={{ width: `${(done / 15) * 100}%` }}
                   transition={{ duration: 0.5, ease: 'easeOut' }}
-                  className={`h-full rounded-full bg-gradient-to-r ${c.bg}`} />
+                  className={`progress-shimmer h-full rounded-full bg-gradient-to-r ${c.bg}`} />
               </div>
               {autoTeam === i ? (
                 <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={stopAuto}
@@ -236,7 +236,7 @@ export default function OlympiaBoard({ onExit }) {
       <AnimatePresence>
         {question && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className="relative mt-6 overflow-hidden rounded-3xl border border-white/15 bg-slate-900/70 p-6 text-white shadow-2xl backdrop-blur-md">
+            className="frame-ornate frame-filigree relative mt-6 overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/80 p-6 text-white shadow-2xl backdrop-blur-xl">
             <div className={`pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br ${TEAM_COLORS[activeTeam].bg} opacity-20 blur-3xl`} />
             <div className="pointer-events-none absolute -bottom-12 -right-8 h-36 w-36 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 opacity-15 blur-3xl" />
             <div className="mb-3 flex flex-wrap items-center gap-2">

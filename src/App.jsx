@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import ThreeScene from './components/ThreeScene';
+import CountrysideBackdrop from './components/CountrysideBackdrop';
 import WelcomeScreen from './components/WelcomeScreen';
 import Navbar from './components/Navbar';
 import GameBoard from './components/GameBoard';
@@ -114,7 +115,8 @@ export default function App() {
       className={`relative min-h-screen text-white transition-colors duration-700 ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}
       style={{ background: theme.skyGradient }}
     >
-      {/* Theme-synced atmospheric countryside sky, sunbeams & 3D scene */}
+      {/* Theme-synced atmospheric countryside sky, SVG horizon, sunbeams & 3D scene */}
+      {(gameMode !== 'olympia' || view === 'welcome') && <CountrysideBackdrop theme={theme} />}
       {highMotion && (gameMode !== 'olympia' || view === 'welcome') && <div className="sunbeams z-[1]" />}
       {gameMode !== 'olympia' || view === 'welcome' ? (
         <ThreeScene

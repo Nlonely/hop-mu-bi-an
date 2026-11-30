@@ -9,8 +9,8 @@ const DEFAULT_PALETTE = [0xd4a017, 0xf2c200, 0x9a7b00, 0xb8860b];
 /* Smooth pointer-driven 3D camera parallax */
 function CameraRig({ highMotion }) {
   useFrame((state, delta) => {
-    const step = Math.min(delta * 2.2, 0.08);
-    const tx = highMotion ? state.pointer.x * 1.25 : 0;
+    const step = Math.min(delta * 2.1, 0.08);
+    const tx = highMotion ? state.pointer.x * 1.3 : 0;
     const ty = 2.75 + (highMotion ? state.pointer.y * 0.45 : 0);
     state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, tx, step);
     state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, ty, step);
@@ -19,12 +19,21 @@ function CameraRig({ highMotion }) {
   return null;
 }
 
-/* Detailed Vietnamese terraced rice hills, winding river & distant mountain range */
-function TerracedLandscape({ palette, waterHex }) {
+/* Detailed Vietnamese terraced rice hills, river with animated sun shimmer & mountain range */
+function TerracedLandscape({ palette, waterHex, highMotion }) {
   const c0 = palette[0] ?? DEFAULT_PALETTE[0];
   const c1 = palette[1] ?? DEFAULT_PALETTE[1];
   const c2 = palette[2] ?? DEFAULT_PALETTE[2];
   const c3 = palette[3] ?? DEFAULT_PALETTE[3];
+  const shimmerRef = useRef();
+
+  useFrame((state) => {
+    if (shimmerRef.current && highMotion) {
+      const t = state.clock.elapsedTime;
+      shimmerRef.current.position.z = -1.6 + Math.sin(t * 0.9) * 0.65;
+      shimmerRef.current.material.opacity = 0.22 + Math.sin(t * 2.2) * 0.1;
+    }
+  });
 
   return (
     <group position={[0, -2.55, -2]}>
@@ -62,14 +71,18 @@ function TerracedLandscape({ palette, waterHex }) {
         <meshLambertMaterial color={c3} />
       </mesh>
 
-      {/* Winding river + sandy banks */}
+      {/* Winding river + sandy banks + sunlight water shimmer */}
       <mesh rotation={[-Math.PI / 2, 0, 0.2]} position={[0.35, 0.02, -1.6]}>
-        <planeGeometry args={[4.1, 30]} />
+        <planeGeometry args={[4.2, 30]} />
         <meshLambertMaterial color="#d6b47c" />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0.2]} position={[0.35, 0.06, -1.6]}>
-        <planeGeometry args={[3.2, 30]} />
-        <meshStandardMaterial color={waterHex} roughness={0.14} metalness={0.4} transparent opacity={0.9} />
+        <planeGeometry args={[3.25, 30]} />
+        <meshStandardMaterial color={waterHex} roughness={0.14} metalness={0.42} transparent opacity={0.9} />
+      </mesh>
+      <mesh ref={shimmerRef} rotation={[-Math.PI / 2, 0, 0.2]} position={[0.35, 0.08, -1.6]}>
+        <planeGeometry args={[0.95, 14]} />
+        <meshBasicMaterial color="#fef9c3" transparent opacity={0.28} />
       </mesh>
 
       {/* Distant layered mountain silhouettes */}
@@ -93,12 +106,40 @@ function TerracedLandscape({ palette, waterHex }) {
   );
 }
 
-/* Arched wooden bridge across the countryside river */
+/* Traditional Vietnamese wooden village gate (Cổng làng) on the left bank */
+function VillageGate({ position = [-3.6, -2.42, -3.2] }) {
+  return (
+    <group position={position} rotation={[0, 0.38, 0]} scale={0.78}>
+      <mesh position={[-0.95, 1.15, 0]}>
+        <boxGeometry args={[0.24, 2.3, 0.24]} />
+        <meshLambertMaterial color="#92400e" />
+      </mesh>
+      <mesh position={[0.95, 1.15, 0]}>
+        <boxGeometry args={[0.24, 2.3, 0.24]} />
+        <meshLambertMaterial color="#92400e" />
+      </mesh>
+      <mesh position={[0, 2.15, 0]}>
+        <boxGeometry args={[2.6, 0.22, 0.32]} />
+        <meshLambertMaterial color="#78350f" />
+      </mesh>
+      <mesh position={[0, 2.55, 0]}>
+        <boxGeometry args={[2.9, 0.36, 0.72]} />
+        <meshLambertMaterial color="#c2410c" />
+      </mesh>
+      {/* Hanging warm lantern */}
+      <mesh position={[0, 1.85, 0]}>
+        <sphereGeometry args={[0.14, 8, 8]} />
+        <meshStandardMaterial color="#fef08a" emissive="#f59e0b" emissiveIntensity={1.4} />
+      </mesh>
+    </group>
+  );
+}
+
+/* Arched wooden bridge + riverside jetty */
 function CountrysideBridge({ position = [0.65, -2.42, -5.2] }) {
   return (
     <group position={position} rotation={[0, 0.2, 0]}>
-      {/* Arched deck planks */}
-      <mesh position={[0, 0.45, 0]} rotation={[0, 0, 0]}>
+      <mesh position={[0, 0.45, 0]}>
         <boxGeometry args={[4.2, 0.14, 1.15]} />
         <meshLambertMaterial color="#92400e" />
       </mesh>
@@ -110,7 +151,6 @@ function CountrysideBridge({ position = [0.65, -2.42, -5.2] }) {
         <boxGeometry args={[1.35, 0.12, 1.1]} />
         <meshLambertMaterial color="#78350f" />
       </mesh>
-      {/* Railings & posts */}
       {[-1.5, 0, 1.5].map((x) => (
         <group key={x}>
           <mesh position={[x, 0.72, 0.5]}>
@@ -150,17 +190,14 @@ function WoodenBoat({ highMotion }) {
 
   return (
     <group ref={ref} position={[0.15, -2.42, -1.2]} rotation={[0, 0.2, 0]}>
-      {/* Hull */}
       <mesh>
         <boxGeometry args={[0.72, 0.22, 1.85]} />
         <meshLambertMaterial color="#78350f" />
       </mesh>
-      {/* Curved bamboo canopy */}
       <mesh position={[0, 0.24, -0.1]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.36, 0.36, 0.85, 8, 1, false, 0, Math.PI]} />
         <meshLambertMaterial color="#d97706" />
       </mesh>
-      {/* Warm bow lantern */}
       <mesh position={[0, 0.22, 0.78]}>
         <sphereGeometry args={[0.09, 8, 8]} />
         <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={1.4} />
@@ -169,7 +206,7 @@ function WoodenBoat({ highMotion }) {
   );
 }
 
-/* Spinning countryside wooden windmill with stone base & lattice blades */
+/* Spinning countryside wooden windmill */
 function CountrysideWindmill({ position = [7.6, -1.15, -4.1], highMotion }) {
   const bladesRef = useRef();
   useFrame((_, delta) => {
@@ -180,32 +217,26 @@ function CountrysideWindmill({ position = [7.6, -1.15, -4.1], highMotion }) {
 
   return (
     <group position={position} rotation={[0, -0.48, 0]}>
-      {/* Stone foundation */}
       <mesh position={[0, 0.25, 0]}>
         <cylinderGeometry args={[0.96, 1.12, 0.55, 10]} />
         <meshLambertMaterial color="#94a3b8" />
       </mesh>
-      {/* Tapered plaster tower */}
       <mesh position={[0, 1.55, 0]}>
         <cylinderGeometry args={[0.52, 0.9, 2.4, 10]} />
         <meshLambertMaterial color="#fef3c7" />
       </mesh>
-      {/* Wooden balcony ring */}
       <mesh position={[0, 1.95, 0]}>
         <cylinderGeometry args={[0.82, 0.82, 0.12, 10]} />
         <meshLambertMaterial color="#92400e" />
       </mesh>
-      {/* Conical roof */}
       <mesh position={[0, 3.12, 0]}>
         <coneGeometry args={[0.82, 0.95, 10]} />
         <meshLambertMaterial color="#b45309" />
       </mesh>
-      {/* Glowing window */}
       <mesh position={[0, 1.35, 0.72]}>
         <boxGeometry args={[0.32, 0.42, 0.08]} />
         <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={0.95} />
       </mesh>
-      {/* Rotating sails */}
       <group ref={bladesRef} position={[0, 2.48, 0.64]}>
         {[0, 1, 2, 3].map((i) => (
           <group key={i} rotation={[0, 0, (i * Math.PI) / 2]}>
@@ -228,7 +259,7 @@ function CountrysideWindmill({ position = [7.6, -1.15, -4.1], highMotion }) {
   );
 }
 
-/* Cozy Vietnamese countryside hut with glowing lantern, haystack & gentle chimney smoke */
+/* Cozy Vietnamese countryside hut with glowing lantern, haystack & chimney smoke */
 function CountrysideHut({ position = [-6.8, -1.65, -3.4], scale = 1, rotationY = 0.42, withHaystack = true, highMotion }) {
   const smokeRef = useRef();
   useFrame((state) => {
@@ -238,35 +269,29 @@ function CountrysideHut({ position = [-6.8, -1.65, -3.4], scale = 1, rotationY =
       const cycle = (t * 0.45 + idx * 0.33) % 1;
       p.position.y = 2.25 + cycle * 1.4;
       p.position.x = 0.45 + Math.sin(t + idx) * 0.14 + cycle * 0.25;
-      const sc = 0.12 + cycle * 0.24;
-      p.scale.setScalar(sc);
+      p.scale.setScalar(0.12 + cycle * 0.24);
       p.material.opacity = (1 - cycle) * 0.42;
     });
   });
 
   return (
     <group position={position} scale={scale} rotation={[0, rotationY, 0]}>
-      {/* Raised foundation */}
       <mesh position={[0, 0.08, 0]}>
         <boxGeometry args={[1.82, 0.18, 1.52]} />
         <meshLambertMaterial color="#78350f" />
       </mesh>
-      {/* Cream walls */}
       <mesh position={[0, 0.72, 0]}>
         <boxGeometry args={[1.6, 1.15, 1.3]} />
         <meshLambertMaterial color="#fef3c7" />
       </mesh>
-      {/* Terracotta hip roof */}
       <mesh position={[0, 1.72, 0]} rotation={[0, Math.PI / 4, 0]}>
         <coneGeometry args={[1.55, 1.05, 4]} />
         <meshLambertMaterial color="#c2410c" />
       </mesh>
-      {/* Chimney */}
       <mesh position={[0.45, 1.98, -0.25]}>
         <boxGeometry args={[0.24, 0.55, 0.24]} />
         <meshLambertMaterial color="#9a3412" />
       </mesh>
-      {/* Rising chimney smoke */}
       <group ref={smokeRef}>
         {[0, 1, 2].map((i) => (
           <mesh key={i} position={[0.45, 2.3 + i * 0.4, -0.25]}>
@@ -275,7 +300,6 @@ function CountrysideHut({ position = [-6.8, -1.65, -3.4], scale = 1, rotationY =
           </mesh>
         ))}
       </group>
-      {/* Wooden door & glowing window */}
       <mesh position={[-0.28, 0.48, 0.67]}>
         <boxGeometry args={[0.42, 0.72, 0.05]} />
         <meshLambertMaterial color="#78350f" />
@@ -284,12 +308,10 @@ function CountrysideHut({ position = [-6.8, -1.65, -3.4], scale = 1, rotationY =
         <boxGeometry args={[0.36, 0.34, 0.05]} />
         <meshStandardMaterial color="#fde047" emissive="#f59e0b" emissiveIntensity={1.0} />
       </mesh>
-      {/* Porch lantern */}
       <mesh position={[-0.62, 1.1, 0.75]}>
         <sphereGeometry args={[0.1, 8, 8]} />
         <meshStandardMaterial color="#fef08a" emissive="#f59e0b" emissiveIntensity={1.3} />
       </mesh>
-      {/* Golden haystack (cây rơm) */}
       {withHaystack && (
         <group position={[1.45, 0.42, -0.2]}>
           <mesh>
@@ -306,12 +328,13 @@ function CountrysideHut({ position = [-6.8, -1.65, -3.4], scale = 1, rotationY =
   );
 }
 
-/* Instanced swaying rice stalks, trees & sunlit wildflowers (4 draw calls total!) */
+/* Instanced swaying rice stalks, trees, wildflowers & drifting sky lanterns (5 draw calls total!) */
 function InstancedCountrysideFoliage({ palette, highMotion }) {
   const stalkRef = useRef();
   const treeTopRef = useRef();
   const treeTrunkRef = useRef();
   const flowerRef = useRef();
+  const lanternRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
   const stalks = useMemo(() => {
@@ -355,6 +378,20 @@ function InstancedCountrysideFoliage({ palette, highMotion }) {
     return arr;
   }, []);
 
+  const lanterns = useMemo(() => {
+    const arr = [];
+    for (let i = 0; i < 12; i++) {
+      arr.push({
+        x: -11 + i * 2.0 + (Math.random() - 0.5),
+        y0: -0.5 + Math.random() * 6,
+        z: -8 - Math.random() * 6,
+        speed: 0.22 + Math.random() * 0.22,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+    return arr;
+  }, []);
+
   useEffect(() => {
     if (treeTrunkRef.current && treeTopRef.current) {
       trees.forEach((tr, i) => {
@@ -385,18 +422,31 @@ function InstancedCountrysideFoliage({ palette, highMotion }) {
   }, [trees, flowers, dummy]);
 
   useFrame((state) => {
-    if (!stalkRef.current) return;
     const t = state.clock.elapsedTime;
-    const swayAmt = highMotion ? 0.17 : 0.04;
-    for (let i = 0; i < stalks.length; i++) {
-      const s = stalks[i];
-      dummy.position.set(s.x, s.y, s.z);
-      dummy.rotation.set(Math.sin(t * 1.65 + s.phase) * swayAmt, s.phase, Math.cos(t * 1.35 + s.phase) * swayAmt);
-      dummy.scale.set(s.s, s.s * 1.38, s.s);
-      dummy.updateMatrix();
-      stalkRef.current.setMatrixAt(i, dummy.matrix);
+    if (stalkRef.current) {
+      const swayAmt = highMotion ? 0.17 : 0.04;
+      for (let i = 0; i < stalks.length; i++) {
+        const s = stalks[i];
+        dummy.position.set(s.x, s.y, s.z);
+        dummy.rotation.set(Math.sin(t * 1.65 + s.phase) * swayAmt, s.phase, Math.cos(t * 1.35 + s.phase) * swayAmt);
+        dummy.scale.set(s.s, s.s * 1.38, s.s);
+        dummy.updateMatrix();
+        stalkRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      stalkRef.current.instanceMatrix.needsUpdate = true;
     }
-    stalkRef.current.instanceMatrix.needsUpdate = true;
+    if (lanternRef.current) {
+      for (let i = 0; i < lanterns.length; i++) {
+        const l = lanterns[i];
+        const y = ((l.y0 + (highMotion ? t * l.speed : 0)) % 9) - 0.5;
+        dummy.position.set(l.x + Math.sin(t * 0.6 + l.phase) * 0.4, y, l.z);
+        dummy.rotation.set(0, t * 0.3 + l.phase, 0);
+        dummy.scale.set(0.16, 0.24, 0.16);
+        dummy.updateMatrix();
+        lanternRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      lanternRef.current.instanceMatrix.needsUpdate = true;
+    }
   });
 
   return (
@@ -416,6 +466,10 @@ function InstancedCountrysideFoliage({ palette, highMotion }) {
       <instancedMesh ref={flowerRef} args={[null, null, flowers.length]}>
         <octahedronGeometry args={[1, 0]} />
         <meshBasicMaterial color="#fef08a" />
+      </instancedMesh>
+      <instancedMesh ref={lanternRef} args={[null, null, lanterns.length]}>
+        <cylinderGeometry args={[0.8, 0.6, 1.3, 8]} />
+        <meshStandardMaterial color="#fef08a" emissive="#f59e0b" emissiveIntensity={1.5} transparent opacity={0.85} />
       </instancedMesh>
     </group>
   );
@@ -455,19 +509,17 @@ function SkyLife({ highMotion, sunHex }) {
 
   return (
     <group>
-      {/* Sun disc + soft outer glow */}
       <group position={[-9.5, 6.8, -16]}>
         <mesh>
           <sphereGeometry args={[1.65, 20, 20]} />
           <meshBasicMaterial color={sunHex} />
         </mesh>
         <mesh>
-          <sphereGeometry args={[2.35, 16, 16]} />
+          <sphereGeometry args={[2.45, 16, 16]} />
           <meshBasicMaterial color={sunHex} transparent opacity={0.22} />
         </mesh>
       </group>
 
-      {/* Low-poly fluffy clouds */}
       <group ref={cloudsRef}>
         {clouds.map((c, idx) => (
           <group key={idx} position={[c.x, c.y, c.z]} scale={c.s}>
@@ -487,7 +539,6 @@ function SkyLife({ highMotion, sunHex }) {
         ))}
       </group>
 
-      {/* Gliding bird flock */}
       <group ref={birdsRef} position={[-6, 4.75, -7]}>
         {[
           [0, 0, 0],
@@ -511,7 +562,7 @@ function SkyLife({ highMotion, sunHex }) {
   );
 }
 
-/* Luxury 3D Hero Gold Mystery Box with ribbon, diamond seals & dual orbital halos */
+/* Luxury 3D Hero Gold Mystery Box with brass corner trims, diamond seals & orbiting stars */
 function GoldMysteryBox({ pulse }) {
   const group = useRef();
   const ringRef = useRef();
@@ -524,7 +575,7 @@ function GoldMysteryBox({ pulse }) {
       group.current.position.y = pulse.current + Math.sin(t * 1.45) * 0.16;
     }
     if (ringRef.current) {
-      ringRef.current.rotation.z = t * 0.25;
+      ringRef.current.rotation.z = t * 0.26;
       ringRef.current.rotation.x = Math.PI / 2.35 + Math.sin(t * 0.9) * 0.1;
     }
     if (outerRingRef.current) {
@@ -536,12 +587,20 @@ function GoldMysteryBox({ pulse }) {
   return (
     <group position={[0, 0.25, 3.15]}>
       <group ref={group}>
-        {/* Main metallic gold chest */}
         <mesh>
           <boxGeometry args={[2.0, 1.9, 2.0]} />
           <meshStandardMaterial color="#fbbf24" metalness={0.72} roughness={0.2} emissive="#d97706" emissiveIntensity={0.34} />
         </mesh>
-        {/* Cross satin crimson ribbons */}
+        {/* Brass corner vertical trim bars */}
+        {[
+          [-1, -1], [1, -1], [-1, 1], [1, 1],
+        ].map(([cx, cz], idx) => (
+          <mesh key={idx} position={[cx * 0.98, 0, cz * 0.98]}>
+            <boxGeometry args={[0.12, 1.94, 0.12]} />
+            <meshStandardMaterial color="#fef08a" metalness={0.85} roughness={0.18} />
+          </mesh>
+        ))}
+        {/* Satin crimson ribbons */}
         <mesh>
           <boxGeometry args={[2.07, 1.94, 0.34]} />
           <meshStandardMaterial color="#dc2626" metalness={0.28} roughness={0.32} />
@@ -552,19 +611,17 @@ function GoldMysteryBox({ pulse }) {
         </mesh>
         {/* Front & back golden diamond emblem plaques */}
         <mesh position={[0, 0, 1.06]} rotation={[0, 0, Math.PI / 4]}>
-          <boxGeometry args={[0.56, 0.56, 0.08]} />
-          <meshStandardMaterial color="#fef08a" metalness={0.8} roughness={0.15} emissive="#fbbf24" emissiveIntensity={0.45} />
+          <boxGeometry args={[0.58, 0.58, 0.08]} />
+          <meshStandardMaterial color="#fef08a" metalness={0.82} roughness={0.15} emissive="#fbbf24" emissiveIntensity={0.48} />
         </mesh>
         <mesh position={[0, 0, -1.06]} rotation={[0, 0, Math.PI / 4]}>
-          <boxGeometry args={[0.56, 0.56, 0.08]} />
-          <meshStandardMaterial color="#fef08a" metalness={0.8} roughness={0.15} emissive="#fbbf24" emissiveIntensity={0.45} />
+          <boxGeometry args={[0.58, 0.58, 0.08]} />
+          <meshStandardMaterial color="#fef08a" metalness={0.82} roughness={0.15} emissive="#fbbf24" emissiveIntensity={0.48} />
         </mesh>
-        {/* Sculpted lid */}
         <mesh position={[0, 1.02, 0]}>
           <boxGeometry args={[2.24, 0.28, 2.24]} />
           <meshStandardMaterial color="#fef3c7" metalness={0.48} roughness={0.24} />
         </mesh>
-        {/* Ribbon bow loops */}
         <mesh position={[-0.38, 1.44, 0]} rotation={[0, 0, 0.52]}>
           <torusGeometry args={[0.38, 0.1, 10, 22]} />
           <meshStandardMaterial color="#ef4444" metalness={0.3} roughness={0.28} />
@@ -580,10 +637,18 @@ function GoldMysteryBox({ pulse }) {
         <pointLight intensity={2.2} distance={8} color="#fde68a" />
       </group>
 
-      <mesh ref={ringRef} position={[0, 0.9, 0]}>
-        <torusGeometry args={[2.45, 0.035, 10, 64]} />
-        <meshBasicMaterial color="#fde68a" transparent opacity={0.74} />
-      </mesh>
+      <group ref={ringRef} position={[0, 0.9, 0]}>
+        <mesh>
+          <torusGeometry args={[2.45, 0.035, 10, 64]} />
+          <meshBasicMaterial color="#fde68a" transparent opacity={0.76} />
+        </mesh>
+        {[0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2].map((a, idx) => (
+          <mesh key={idx} position={[Math.cos(a) * 2.45, Math.sin(a) * 2.45, 0]}>
+            <octahedronGeometry args={[0.11, 0]} />
+            <meshBasicMaterial color="#fef08a" />
+          </mesh>
+        ))}
+      </group>
       <mesh ref={outerRingRef} position={[0, 0.9, 0]} rotation={[Math.PI / 2.05, 0, 0]}>
         <torusGeometry args={[2.98, 0.025, 10, 64]} />
         <meshBasicMaterial color="#ffffff" transparent opacity={0.34} />
@@ -633,11 +698,12 @@ export default function ThreeScene({
         onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       >
         <fog attach="fog" args={[fogHex, 16, 42]} />
-        <hemisphereLight intensity={0.9} color="#fff7e6" groundColor="#8a6d45" />
-        <directionalLight position={[-9, 14, 9]} intensity={1.22} color="#ffe3b3" />
+        <hemisphereLight intensity={0.92} color="#fff7e6" groundColor="#8a6d45" />
+        <directionalLight position={[-9, 14, 9]} intensity={1.24} color="#ffe3b3" />
 
         <CameraRig highMotion={highMotion && !ambientOnly} />
-        <TerracedLandscape palette={palette} waterHex={waterHex} />
+        <TerracedLandscape palette={palette} waterHex={waterHex} highMotion={highMotion} />
+        <VillageGate />
         <CountrysideBridge />
         <WoodenBoat highMotion={highMotion} />
         <InstancedCountrysideFoliage palette={palette} highMotion={highMotion} />
@@ -658,7 +724,6 @@ export default function ThreeScene({
           color="#fde68a"
         />
 
-        {/* frames={1} bakes shadow once for optimal GPU performance */}
         <ContactShadows
           frames={1}
           position={[0, -2.45, 0]}

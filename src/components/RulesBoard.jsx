@@ -29,7 +29,7 @@ export default function RulesBoard({ onClose }) {
         initial={{ opacity: 0, scale: 0.92, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 250, damping: 24 }}
-        className="frame-ornate relative w-full max-w-2xl overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass shadow-2xl"
+        className="frame-ornate frame-filigree relative w-full max-w-2xl overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass shadow-2xl"
       >
         <div className="h-1 w-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-400" />
         <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-amber-500/18 to-orange-500/12 px-6 py-4">
