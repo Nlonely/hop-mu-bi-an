@@ -1,10 +1,11 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Volume2, VolumeX, Sprout, Sun, Home, Trophy, Droplets, Sparkles } from 'lucide-react';
 import { BG_THEMES } from '../data/themes';
 
 const btn = 'flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/8 text-slate-200 transition-all duration-200 hover:scale-105 hover:bg-white/18 active:scale-95';
 
-export default function Navbar({
+function Navbar({
   view, onGoHome, theme, onChangeTheme, muted, onToggleMute,
   highMotion, onToggleMotion, uiStyle, onToggleUiStyle,
   openedCount, totalCount, score,
@@ -91,3 +92,5 @@ export default function Navbar({
     </header>
   );
 }
+
+export default memo(Navbar);

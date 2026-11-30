@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 
 const H = 124;
 
@@ -254,7 +254,7 @@ function drawVillageScenery(ctx, W, groundY, t) {
   ctx.restore();
 }
 
-export default function BottomVillage({ active = true }) {
+function BottomVillage({ active = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -424,3 +424,5 @@ export default function BottomVillage({ active = true }) {
     </div>
   );
 }
+
+export default memo(BottomVillage);

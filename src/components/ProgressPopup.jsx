@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Trophy, CheckCircle2, Circle, Compass, Zap } from 'lucide-react';
 
-export default function ProgressPopup({ openedCount, totalCount, score, combo }) {
+function ProgressPopup({ openedCount, totalCount, score, combo }) {
   const pct = totalCount > 0 ? Math.round((openedCount / totalCount) * 100) : 0;
   const remaining = totalCount - openedCount;
   const r = 24;
@@ -86,3 +87,5 @@ export default function ProgressPopup({ openedCount, totalCount, score, combo })
     </motion.aside>
   );
 }
+
+export default memo(ProgressPopup);

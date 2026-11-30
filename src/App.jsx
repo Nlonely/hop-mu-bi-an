@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react';
-import ThreeScene from './components/ThreeScene';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import CountrysideBackdrop from './components/CountrysideBackdrop';
 import WelcomeScreen from './components/WelcomeScreen';
 import Navbar from './components/Navbar';
@@ -15,6 +14,8 @@ import BottomVillage from './components/BottomVillage';
 import { BG_THEMES } from './data/themes';
 import { MCQ_QUESTIONS, ADVANCED_QUESTIONS, TF_SETS, MYSTERY_BUFFS } from './data/questions';
 import { sound } from './utils/sound';
+
+const ThreeScene = lazy(() => import('./components/ThreeScene'));
 
 export default function App() {
   const [view, setView] = useState('welcome');
@@ -44,6 +45,9 @@ export default function App() {
   const currentTfList = advancedMode ? [...baseTfList, ...TF_SETS.advanced] : baseTfList;
   const activeMcq = advancedMode ? [...MCQ_QUESTIONS, ...ADVANCED_QUESTIONS] : MCQ_QUESTIONS;
   const totalCount = activeMcq.length + currentTfList.length;
+
+  // Tạm dừng WebGL & Canvas khi đang mở modal để giảm 100% tải GPU lúc đọc câu hỏi
+  const hasModalOpen = Boolean(unboxingState || activeQuestion || showSummary || showRules || showOlympiaRules);
 
   const handleStart = useCallback(() => {
     sound.playClick();
@@ -110,58 +114,89 @@ export default function App() {
     setTeamMode((v) => !v);
   }, []);
 
+  const handleChangeTheme = useCallback((t) => {
+    sound.playClick();
+    setTheme(t);
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    setMuted(sound.toggleMute());
+  }, []);
+
+  const handleToggleUiStyle = useCallback(() => {
+    setUiStyle((v) => (v === 'default' ? 'liquid' : 'default'));
+  }, []);
+
+  const handleToggleMotion = useCallback(() => {
+    setHighMotion((v) => !v);
+  }, []);
+
+  const handleGoHome = useCallback(() => {
+    setView('welcome');
+  }, []);
+
+  const handlePerfDecline = useCallback(() => {
+    setHighMotion(false);
+  }, []);
+
   return (
     <div
       className={`relative min-h-screen text-white transition-colors duration-700 ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}
       style={{ background: theme.skyGradient }}
     >
-      {/* Theme-synced atmospheric countryside sky, SVG horizon, sunbeams & 3D scene */}
-      {(gameMode !== 'olympia' || view === 'welcome') && <CountrysideBackdrop theme={theme} />}
-      {highMotion && (gameMode !== 'olympia' || view === 'welcome') && <div className="sunbeams z-[1]" />}
-      {gameMode !== 'olympia' || view === 'welcome' ? (
-        <ThreeScene
-          theme={theme}
-          showHeroBox={view === 'welcome'}
-          ambientOnly={view !== 'welcome'}
-          highMotion={highMotion}
-          onPerfChange={() => setHighMotion(false)}
-        />
-      ) : null}
+      {/* Instant-paint SVG countryside horizon + sunbeams + lazy 3D countryside */}
+      {(gameMode !== 'olympia' || view === 'welcome') && (
+        <>
+          <CountrysideBackdrop theme={theme} />
+          {highMotion && !hasModalOpen && <div className="sunbeams z-[1]" />}
+          <Suspense fallback={null}>
+            <ThreeScene
+              theme={theme}
+              showHeroBox={view === 'welcome'}
+              ambientOnly={view !== 'welcome'}
+              highMotion={highMotion}
+              paused={hasModalOpen}
+              onPerfChange={handlePerfDecline}
+            />
+          </Suspense>
+        </>
+      )}
 
-      {view === 'welcome' && <BottomVillage active />}
+      {view === 'welcome' && <BottomVillage active={!hasModalOpen} />}
 
-      {/* Subtle readability veil during gameplay so countryside 3D stays crisp behind cards */}
       {view === 'game' && gameMode === 'normal' && (
-        <div className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-slate-950/35 via-slate-900/20 to-slate-950/45" />
+        <div className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-slate-950/32 via-slate-900/18 to-slate-950/42" />
       )}
 
       <div className="relative z-10">
         {view === 'welcome' ? (
           <WelcomeScreen
             theme={theme}
-            onChangeTheme={(t) => { sound.playClick(); setTheme(t); }}
+            onChangeTheme={handleChangeTheme}
             muted={muted}
-            onToggleMute={() => setMuted(sound.toggleMute())}
+            onToggleMute={handleToggleMute}
+            highMotion={highMotion}
+            onToggleMotion={handleToggleMotion}
             uiStyle={uiStyle}
-            onToggleUiStyle={() => setUiStyle((v) => (v === 'default' ? 'liquid' : 'default'))}
+            onToggleUiStyle={handleToggleUiStyle}
             onStart={handleStart}
             onStartOlympia={handleStartOlympia}
           />
         ) : gameMode === 'olympia' ? (
-          <OlympiaBoard onExit={() => setView('welcome')} />
+          <OlympiaBoard onExit={handleGoHome} />
         ) : (
           <>
             <Navbar
               view={view}
-              onGoHome={() => setView('welcome')}
+              onGoHome={handleGoHome}
               theme={theme}
-              onChangeTheme={(t) => { sound.playClick(); setTheme(t); }}
+              onChangeTheme={handleChangeTheme}
               muted={muted}
-              onToggleMute={() => setMuted(sound.toggleMute())}
+              onToggleMute={handleToggleMute}
               highMotion={highMotion}
-              onToggleMotion={() => setHighMotion((v) => !v)}
+              onToggleMotion={handleToggleMotion}
               uiStyle={uiStyle}
-              onToggleUiStyle={() => setUiStyle((v) => (v === 'default' ? 'liquid' : 'default'))}
+              onToggleUiStyle={handleToggleUiStyle}
               openedCount={Object.keys(results).length}
               totalCount={totalCount}
               score={score}
