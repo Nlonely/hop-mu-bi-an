@@ -5,6 +5,13 @@ import { Play, CheckCircle2, XCircle, Trophy, Users, Sparkles } from 'lucide-rea
 import { OLYMPIA_QUESTIONS, OLYMPIA_PER_TEAM } from '../data/olympia';
 import { sound } from '../utils/sound';
 
+const LESSON_MAP = {
+  'Trang trại & DT chuỗi': 'Bài 13 – Mục 1: Tổ chức lãnh thổ nông nghiệp (trang trại, hộ gia đình, chuỗi giá trị).',
+  'Vùng chuyên canh': 'Bài 13 – Mục 2: Vùng chuyên canh (cây công nghiệp, lúa, cây ăn quả).',
+  'Vùng nông nghiệp': 'Bài 13 – Mục 3: Các vùng nông nghiệp & sự phân hóa lãnh thổ.',
+  'Thủy sản & tổng hợp': 'Bài 13 + kiến thức tổng hợp nông nghiệp, thủy sản bền vững.',
+};
+
 const TEAM_COLORS = [
   { bg: 'from-rose-500 to-orange-500', ring: 'ring-rose-400', text: 'text-rose-400' },
   { bg: 'from-sky-500 to-cyan-500', ring: 'ring-sky-400', text: 'text-sky-400' },
@@ -189,9 +196,13 @@ export default function OlympiaBoard({ onExit }) {
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                 className="mt-4 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                 <div className="mb-1 flex items-center gap-1.5 font-extrabold text-emerald-300">
-                  <Sparkles className="h-4 w-4" /> Giải thích:
+                  <Sparkles className="h-4 w-4" /> Giải thích chi tiết:
                 </div>
-                {question.explanation}
+                <p className="leading-relaxed">{question.explanation}</p>
+                <div className="mt-3 border-t border-emerald-400/20 pt-2.5 text-xs text-emerald-100">
+                  <strong className="text-emerald-300">Liên hệ bài học: </strong>
+                  {LESSON_MAP[question.topic] || LESSON_MAP['Vùng nông nghiệp']}
+                </div>
               </motion.div>
             )}
             {answered && (

@@ -10,7 +10,7 @@ export const OLYMPIA_QUESTIONS = [
       'C. Chỉ áp dụng được ở đồng bằng, không dùng được ở miền núi',
       'D. Vì nhà nước bắt buộc mọi trang trại phải dùng',
     ], answer: 0,
-    explanation: 'Smart farm ứng dụng IoT, cảm biến và tự động hóa để tối ưu đầu vào, tăng năng suất, đáp ứng nông nghiệp công nghệ cao.' },
+    explanation: 'Smart farm ứng dụng IoT, cảm biến và tự động hóa để tối ưu đầu vào, tăng năng suất. Đến 2026 Việt Nam có hơn 200 mô hình nông nghiệp công nghệ cao, tiêu biểu tại Lâm Đồng, TP.HCM — đúng định hướng nông nghiệp hiện đại của bài 13.' },
   { id: 'oly-1-2', team: 0, topic: 'Trang trại & DT chuỗi', difficulty: 'Vận dụng',
     question: 'Chuỗi giá trị nông sản giúp ích gì cho nông dân?',
     options: [
@@ -173,7 +173,7 @@ export const OLYMPIA_QUESTIONS = [
       'C. Có diện tích cà phê nhỏ nhất cả nước',
       'D. Không xuất khẩu cà phê',
     ], answer: 0,
-    explanation: 'Tây Nguyên đóng góp trên 90% diện tích và sản lượng cà phê, là vùng trọng điểm số 1.' },
+    explanation: 'Tây Nguyên đóng góp trên 90% diện tích (khoảng 700 nghìn ha) và sản lượng cà phê cả nước. Việt Nam là nước xuất khẩu cà phê lớn thứ hai thế giới — đây là vùng chuyên canh trọng điểm hàng đầu của bài 13.' },
   { id: 'oly-2-5', team: 1, topic: 'Vùng chuyên canh', difficulty: 'Vận dụng',
     question: 'Nghịch lý về cà phê Tây Nguyên giai đoạn gần đây là gì?',
     options: [
@@ -227,7 +227,7 @@ export const OLYMPIA_QUESTIONS = [
       'C. Không ảnh hưởng gì',
       'D. Chỉ ảnh hưởng cây công nghiệp',
     ], answer: 0,
-    explanation: 'Nhiễm mặn làm giảm diện tích lúa nước ngọt, thúc đẩy chuyển đổi sang nuôi trồng thủy sản.' },
+    explanation: 'Xâm nhập mặn (mùa khô 2024-2025 lan tới hơn 1,5 triệu ha ở ĐBSCL) thu hẹp diện tích lúa nước ngọt, buộc chuyển đổi sang nuôi trồng thủy sản nước lợ — ví dụ điển hình của chuyển dịch cơ cấu nông nghiệp theo vùng.' },
   { id: 'oly-2-11', team: 1, topic: 'Vùng chuyên canh', difficulty: 'Vận dụng',
     question: 'Vùng chuyên canh cây ăn quả lớn nhất nước ta là vùng nào?',
     options: [
@@ -490,7 +490,7 @@ export const OLYMPIA_QUESTIONS = [
       'C. Tảo biển',
       'D. Cá voi',
     ], answer: 0,
-    explanation: 'Tôm và cá tra là hai mặt hàng xuất khẩu chủ lực, chiếm tỉ trọng lớn.' },
+    explanation: 'Tôm và cá tra là hai mặt hàng xuất khẩu chủ lực. Năm 2025, xuất khẩu thủy sản Việt Nam đạt gần 10 tỷ USD, trong đó tôm chiếm khoảng 40% — gắn với thế mạnh thủy sản trong cơ cấu nông nghiệp.' },
   { id: 'oly-4-10', team: 3, topic: 'Thủy sản & tổng hợp', difficulty: 'Nâng cao',
     question: 'Vì sao cần quản lý nghiêm ngặt đánh bắt để chống khai thác bất hợp pháp (IUU)?',
     options: [
