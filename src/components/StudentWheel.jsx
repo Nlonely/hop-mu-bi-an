@@ -18,8 +18,8 @@ function polarToXY(cx, cy, r, deg) {
   return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
 }
 
-const C = 170;
-const r = 140;
+const C = 220;
+const r = 185;
 
 export default function StudentWheel() {
   const [removed, setRemoved] = useState(new Set());
@@ -99,7 +99,7 @@ export default function StudentWheel() {
                 const mid = i * seg + seg / 2;
                 const { x, y } = polarToXY(C, C, r - 34, mid);
                 return (
-                  <text key={st} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#ffffff" fontSize={15} fontWeight={800} fontFamily="'Space Grotesk', sans-serif" style={{ userSelect: 'none' }}>
+                  <text key={st} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fill="#ffffff" fontSize={21} fontWeight={800} fontFamily="'Space Grotesk', sans-serif" style={{ userSelect: 'none' }}>
                     {st}
                   </text>
                 );

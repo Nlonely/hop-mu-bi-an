@@ -145,71 +145,100 @@ export default function OlympiaBoard({ onExit }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950">
-            <Trophy className="h-4 w-4" />
-          </span>
-          <h2 className="font-game text-xl font-extrabold text-white">Olympia</h2>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-slate-300">Không đếm giờ</span>
-        </div>
-        <div className="flex items-center gap-2">
-          {allDone && (
-            <button onClick={() => setShowReview(true)}
-              className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110">
-              📋 Xem đáp án & giải thích
-            </button>
-          )}
-          <button onClick={onExit} className="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-slate-300 hover:bg-white/20">
-            Thoát Olympia
-          </button>
-        </div>
-      </div>
+    <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6">
+      <div className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-indigo-950/60 via-slate-900/40 to-fuchsia-950/50" />
+      <div className="pointer-events-none fixed inset-0 -z-10 opacity-30 [background:radial-gradient(circle_at_20%_25%,rgba(251,191,36,0.5),transparent_40%),radial-gradient(circle_at_80%_20%,rgba(96,204,255,0.4),transparent_40%),radial-gradient(circle_at_50%_85%,rgba(168,85,247,0.45),transparent_45%)]" />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+        className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <motion.span whileHover={{ rotate: 12, scale: 1.1 }} className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/30">
+            <Trophy className="h-5 w-5" />
+          </motion.span>
+          <div>
+            <h2 className="font-game text-xl font-extrabold text-white">Olympia <span className="text-amber-300">⛰</span></h2>
+            <p className="text-[11px] font-semibold text-slate-400">4 đội • 60 câu vận dụng • chỉ cộng điểm</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2">
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            <span className="text-xs font-bold text-slate-200">{answeredCount}/60 đã trả lời</span>
+          </div>
+          {allDone && (
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+              onClick={() => setShowReview(true)}
+              className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-500/30 transition hover:brightness-110">
+              📋 Xem đáp án & giải thích
+            </motion.button>
+          )}
+          <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
+            onClick={onExit}
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-amber-400/50 bg-amber-500/20 px-4 py-2 text-xs font-extrabold text-amber-200 shadow-lg transition hover:bg-amber-500/30">
+            ← Trở về màn hình chính
+          </motion.button>
+        </div>
+      </motion.div>
+
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, staggerChildren: 0.08 }}
+        className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {teams.map((t, i) => {
           const c = TEAM_COLORS[i];
           const remaining = perTeamRemaining(i);
+          const done = 15 - remaining;
           return (
-            <div key={i} className={`rounded-2xl border border-white/10 bg-white/5 p-4 text-white transition ${activeTeam === i ? `ring-2 ${c.ring}` : ''}`}>
-              <div className="flex items-center justify-between">
+            <motion.div key={i}
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.08 }}
+              whileHover={{ y: -4 }}
+              className={`relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-white/10 to-white/5 p-4 text-white shadow-lg backdrop-blur-md transition ${activeTeam === i ? `ring-2 ${c.ring}` : ''}`}>
+              <div className={`pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-gradient-to-br ${c.bg} opacity-20 blur-2xl`} />
+              <div className="relative flex items-center justify-between">
                 <span className={`text-sm font-extrabold ${c.text}`}>{t.name}</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br text-white text-xs font-extrabold {c.bg}">{i + 1}</span>
+                <span className={`flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br ${c.bg} text-white text-xs font-extrabold shadow`}>{i + 1}</span>
               </div>
-              <div className="mt-2 flex items-center gap-2">
+              <div className="relative mt-2 flex items-center gap-2">
                 <span className="font-display text-3xl font-extrabold">{t.score}đ</span>
                 {autoTeam === i && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold text-rose-300 animate-pulse">
+                  <motion.span animate={{ opacity: [1, 0.4, 1] }} transition={{ duration: 1, repeat: Infinity }}
+                    className="inline-flex items-center gap-1 rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] font-extrabold text-rose-300">
                     ● Auto
-                  </span>
+                  </motion.span>
                 )}
               </div>
-              <div className="mb-2 mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                <div className={`h-full rounded-full bg-gradient-to-r ${c.bg}`} style={{ width: `${((15 - remaining) / 15) * 100}%` }} />
+              <div className="relative mt-1 flex items-center justify-between text-[10px] font-semibold text-slate-300">
+                <span>{done}/15 câu</span>
+                <span>{remaining} còn lại</span>
+              </div>
+              <div className="relative mb-2 mt-1 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  animate={{ width: `${(done / 15) * 100}%` }}
+                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  className={`h-full rounded-full bg-gradient-to-r ${c.bg}`} />
               </div>
               {autoTeam === i ? (
-                <button onClick={stopAuto}
-                  className="mt-2 w-full rounded-xl border-2 border-rose-400 bg-rose-500/20 py-2 text-xs font-extrabold text-rose-300 transition hover:bg-rose-500/40">
+                <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.95 }} onClick={stopAuto}
+                  className="relative mt-2 w-full rounded-xl border-2 border-rose-400 bg-rose-500/20 py-2 text-xs font-extrabold text-rose-300 transition hover:bg-rose-500/40">
                   ⏸ Dừng Auto
-                </button>
+                </motion.button>
               ) : (
-                <button
+                <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.95 }}
                   onClick={() => startAuto(i)}
                   disabled={remaining === 0}
-                  className={`mt-2 w-full rounded-xl py-2 text-xs font-extrabold text-white transition bg-gradient-to-r ${c.bg} hover:brightness-110 disabled:opacity-40`}>
+                  className={`relative mt-2 w-full rounded-xl py-2 text-xs font-extrabold text-white shadow-lg transition bg-gradient-to-r ${c.bg} hover:brightness-110 disabled:opacity-40`}>
                   {remaining === 0 ? 'Đã hết câu' : autoTeam !== null ? `Chọn câu (còn ${remaining})` : '▶ Auto (tự chạy)'}
-                </button>
+                </motion.button>
               )}
-            </div>
+            </motion.div>
           );
         })}
-      </div>
+      </motion.div>
 
       <AnimatePresence>
         {question && (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className="mt-6 rounded-3xl border border-white/15 bg-slate-900/70 p-6 text-white shadow-2xl backdrop-blur-md">
+            className="relative mt-6 overflow-hidden rounded-3xl border border-white/15 bg-slate-900/70 p-6 text-white shadow-2xl backdrop-blur-md">
+            <div className={`pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br ${TEAM_COLORS[activeTeam].bg} opacity-20 blur-3xl`} />
+            <div className="pointer-events-none absolute -bottom-12 -right-8 h-36 w-36 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 opacity-15 blur-3xl" />
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className={`rounded-lg px-2.5 py-1 text-xs font-extrabold bg-gradient-to-r ${TEAM_COLORS[activeTeam].bg}`}>
                 {teams[activeTeam].name}
