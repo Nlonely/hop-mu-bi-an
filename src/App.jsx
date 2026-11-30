@@ -114,7 +114,8 @@ export default function App() {
       className={`relative min-h-screen text-white transition-colors duration-700 ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}
       style={{ background: theme.skyGradient }}
     >
-      {/* Theme-synced atmospheric countryside sky & 3D scene */}
+      {/* Theme-synced atmospheric countryside sky, sunbeams & 3D scene */}
+      {highMotion && (gameMode !== 'olympia' || view === 'welcome') && <div className="sunbeams z-[1]" />}
       {gameMode !== 'olympia' || view === 'welcome' ? (
         <ThreeScene
           theme={theme}

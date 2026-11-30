@@ -174,7 +174,7 @@ export default function GameBoard({
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200/90">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-500"
+            className="progress-shimmer h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-500"
             style={{ width: `${Math.round((openedCount / (mcqItems.length + tfItems.length)) * 100)}%` }}
           />
         </div>

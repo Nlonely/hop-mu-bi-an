@@ -21,7 +21,7 @@ export default function OlympiaRules({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
       <motion.div initial={{ opacity: 0, scale: 0.9, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-slate-900 modal-glass shadow-2xl">
+        className="frame-ornate relative w-full max-w-2xl overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-950"><Trophy className="h-5 w-5" /></span>

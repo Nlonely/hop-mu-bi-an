@@ -3,12 +3,12 @@ import { motion } from 'framer-motion';
 import { X, Lightbulb, Gift, Timer, Trophy, Shield, Sparkles } from 'lucide-react';
 
 const RULES = [
-  { icon: Gift, title: 'Xé túi mù', desc: 'Mỗi túi chứa 1 câu hỏi. Nhấn vào túi để xé và nhận Buff bí ẩn.' },
-  { icon: Timer, title: 'Đếm ngược 10 giây', desc: 'Khi mở câu hỏi, đồng hồ 10s xuất hiện để suy nghĩ. Hết giờ vẫn phải trả lời — không trả lời sẽ tính 0 điểm.' },
-  { icon: Lightbulb, title: 'Trợ giúp 50/50', desc: 'Hỏi đội mình (đúng được 70đ) hoặc nhờ đội bạn trả lời giúp (điểm chia đôi). Chỉ cho câu Trắc nghiệm.' },
-  { icon: Shield, title: 'Điểm & Combo', desc: 'Trắc nghiệm 100đ, Đúng/Sai tối đa 200đ. Trả lời đúng liên tiếp tăng Combo (+20đ).' },
-  { icon: Sparkles, title: 'Buff bí ẩn', desc: '⚡ Nhân Đôi Điểm (x2): trả lời đúng nhận gấp đôi điểm. 🛡️ Lá Chắn Combo: giữ chuỗi combo khi chọn sai. 💎 Kho Báu: tặng ngay +50đ.' },
-  { icon: Trophy, title: 'Nâng cao', desc: 'Bật chế độ Nâng cao để mở 20 câu phân tích (đỏ/tím) trình độ đại học, kèm 3 câu Đúng/Sai nâng cao.' },
+  { icon: Gift, title: 'Xé túi mù foil', desc: 'Mỗi túi chứa 1 câu hỏi Bài 13. Nhấn vào túi để xé phần đầu túi và nhận Buff bí ẩn.' },
+  { icon: Timer, title: 'Đếm ngược 10 giây', desc: 'Khi mở câu hỏi, đồng hồ 10s xuất hiện để suy nghĩ. Hết giờ vẫn cần trả lời ngay.' },
+  { icon: Lightbulb, title: 'Trợ giúp 50/50 & Đội', desc: 'Chế độ cá nhân: loại 2 phương án sai. Chế độ 2 đội: hỏi đội mình (70% điểm) hoặc nhờ đội bạn (50% điểm).' },
+  { icon: Shield, title: 'Điểm & Combo', desc: 'Trắc nghiệm 100đ, Đúng/Sai tối đa 200đ. Trả lời đúng liên tiếp tăng chuỗi Combo (+20đ/mốc).' },
+  { icon: Sparkles, title: 'Buff bí ẩn', desc: '⚡ Nhân Đôi Điểm (x2) • 🛡️ Lá Chắn Combo giữ chuỗi khi sai • 💎 Kho Báu tặng ngay +50đ.' },
+  { icon: Trophy, title: 'Chế độ Nâng cao', desc: 'Bật chế độ Nâng cao để mở thêm 20 câu phân tích chuyên sâu và 3 câu Đúng/Sai nâng cao.' },
 ];
 
 export default function RulesBoard({ onClose }) {
@@ -24,21 +24,23 @@ export default function RulesBoard({ onClose }) {
   }, [left, onClose]);
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-md">
       <motion.div
-        initial={{ opacity: 0, scale: 0.9, y: 16 }}
+        initial={{ opacity: 0, scale: 0.92, y: 16 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-white/20 bg-slate-900 modal-glass shadow-2xl"
+        transition={{ type: 'spring', stiffness: 250, damping: 24 }}
+        className="frame-ornate relative w-full max-w-2xl overflow-hidden rounded-[2rem] border border-amber-300/35 bg-slate-900/95 modal-glass shadow-2xl"
       >
-        <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-amber-500/20 to-orange-500/20 px-6 py-4">
+        <div className="h-1 w-full bg-gradient-to-r from-emerald-400 via-amber-400 to-orange-400" />
+        <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-amber-500/18 to-orange-500/12 px-6 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400 text-slate-950">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-amber-950 shadow">
               <Lightbulb className="h-5 w-5" />
             </span>
             <div>
               <h2 className="font-game text-xl font-extrabold text-white">Thể lệ trò chơi</h2>
               <p className="text-xs font-semibold text-amber-300">
-                Hộp Mù Bí Ẩn • Địa lí 12 Bài 13
+                Hộp Mù Bí Ẩn • Địa lí 12 • Bài 13
               </p>
             </div>
           </div>
@@ -50,22 +52,30 @@ export default function RulesBoard({ onClose }) {
           </button>
         </div>
 
-        <div className="max-h-[60vh] space-y-3 overflow-y-auto p-6">
-          {RULES.map((r) => (
-            <div key={r.title} className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-              <r.icon className="h-5 w-5 shrink-0 text-amber-300" />
+        <div className="max-h-[60vh] space-y-2.5 overflow-y-auto p-6">
+          {RULES.map((r, idx) => (
+            <motion.div
+              key={r.title}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.25, delay: idx * 0.04 }}
+              className="flex gap-3 rounded-2xl border border-white/10 bg-white/5 p-3.5"
+            >
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+                <r.icon className="h-4 w-4" />
+              </div>
               <div>
                 <div className="text-sm font-extrabold text-white">{r.title}</div>
                 <p className="mt-0.5 text-xs leading-relaxed text-slate-300">{r.desc}</p>
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between border-t border-white/10 px-6 py-3">
+        <div className="flex items-center justify-between border-t border-white/10 px-6 py-3.5">
           <button
             onClick={onClose}
-            className="rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-6 py-2.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-105"
+            className="btn-gold rounded-full px-7 py-2.5 text-sm font-extrabold transition hover:scale-105"
           >
             Đã rõ, vào chơi!
           </button>

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const H = 110;
+const H = 124;
 
 if (typeof window !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
   CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
@@ -19,76 +19,238 @@ if (typeof window !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRe
     return this;
   };
 }
-const SKINS = ['#e8c39e', '#e8b48a', '#d9a066', '#f0c8a0', '#c98d5e'];
-const SHIRTS = ['#22c55e', '#f59e0b', '#3b82f6', '#ef4444', '#8b5cf6', '#0ea5e9', '#f472b6'];
-const PANTS = ['#3b82f6', '#22c55e', '#8b5cf6', '#64748b', '#ef4444', '#f59e0b'];
 
-const HAIR = ['#5b3a1e', '#1c1917', '#f59e0b', '#78350f', '#9a3412', '#eab308'];
+const SKINS = ['#f3cfb3', '#ecc09d', '#e4b28a', '#f5d4b8'];
+const SHIRTS = ['#10b981', '#f59e0b', '#0ea5e9', '#ef4444', '#8b5cf6', '#ec4899'];
+const PANTS = ['#1e3a5f', '#334155', '#422006', '#1e293b'];
+const HAIR = ['#292524', '#451a03', '#57534e', '#1c1917'];
 
-function drawChar(ctx, x, y, s, skin, shirt, pants, walk, dir, sit = false, hairIdx = 0) {
+/* Draw detailed chibi Vietnamese villager with optional conical hat (nón lá) & rice pole */
+function drawVillager(ctx, x, y, s, skin, shirt, pants, walk, dir, opts = {}) {
+  const { sit = false, hat = true, carryRice = false, hairIdx = 0 } = opts;
   const u = (v) => v * s;
   const hair = HAIR[hairIdx % HAIR.length];
+
   ctx.save();
   ctx.translate(x, y);
+
+  // Soft ground shadow
+  ctx.fillStyle = 'rgba(28, 25, 23, 0.25)';
+  ctx.beginPath();
+  ctx.ellipse(0, 1, u(7.5), u(2.4), 0, 0, Math.PI * 2);
+  ctx.fill();
+
   if (dir < 0) ctx.scale(-1, 1);
-  // shoes
-  ctx.fillStyle = '#3f2d1d';
-  ctx.fillRect(-u(4), -u(2), u(5), u(2));
-  ctx.fillRect(u(1), -u(2), u(5), u(2));
-  // legs
+
+  // Legs
   ctx.fillStyle = pants;
-  ctx.fillRect(-u(3), -u(5) + (sit ? 0 : walk * u(2)), u(6), u(4));
-  ctx.fillRect(-u(3), -u(5) + (sit ? 0 : -walk * u(2)), u(6), u(4));
-  ctx.fillRect(u(3) - u(6), -u(5) + (sit ? 0 : -walk * u(2)), u(6), u(4));
-  // body (rounded shirt)
+  ctx.beginPath();
+  ctx.roundRect(-u(4), -u(6.5) + (sit ? 0 : walk * u(2.1)), u(3.4), u(5.8), u(1.4));
+  ctx.roundRect(u(0.6), -u(6.5) + (sit ? 0 : -walk * u(2.1)), u(3.4), u(5.8), u(1.4));
+  ctx.fill();
+
+  // Shoes
+  ctx.fillStyle = '#451a03';
+  ctx.fillRect(-u(4.3), -u(1.6) + (sit ? 0 : walk * u(1.6)), u(4.2), u(1.8));
+  ctx.fillRect(u(0.4), -u(1.6) + (sit ? 0 : -walk * u(1.6)), u(4.2), u(1.8));
+
+  // Torso (áo bà ba / farmer shirt)
   ctx.fillStyle = shirt;
   ctx.beginPath();
-  ctx.roundRect(-u(7), -u(16), u(14), u(12), u(3));
+  ctx.roundRect(-u(6.5), -u(16.5), u(13), u(11), u(3.2));
   ctx.fill();
-  // body shading
-  ctx.fillStyle = 'rgba(0,0,0,0.12)';
-  ctx.beginPath();
-  ctx.roundRect(-u(7), -u(6), u(14), u(2), u(2));
-  ctx.fill();
-  // arms
+  // Collar & waist sash
+  ctx.fillStyle = 'rgba(255,255,255,0.28)';
+  ctx.fillRect(-u(1.2), -u(16.5), u(2.4), u(3.5));
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.fillRect(-u(6.5), -u(7.5), u(13), u(1.6));
+
+  // Carrying bamboo pole with rice baskets (gánh lúa)
+  if (carryRice) {
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = u(1.5);
+    ctx.beginPath();
+    ctx.moveTo(-u(16), -u(15));
+    ctx.quadraticCurveTo(0, -u(17.5), u(16), -u(15));
+    ctx.stroke();
+    // Hanging ropes + golden rice baskets
+    [-14.5, 14.5].forEach((bx) => {
+      ctx.strokeStyle = 'rgba(120,53,15,0.75)';
+      ctx.lineWidth = u(0.75);
+      ctx.beginPath();
+      ctx.moveTo(u(bx), -u(15));
+      ctx.lineTo(u(bx - 2.6), -u(7));
+      ctx.moveTo(u(bx), -u(15));
+      ctx.lineTo(u(bx + 2.6), -u(7));
+      ctx.stroke();
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.roundRect(u(bx - 3.6), -u(7.5), u(7.2), u(4.2), u(1.6));
+      ctx.fill();
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(u(bx), -u(7.5), u(3.2), Math.PI, 0);
+      ctx.fill();
+    });
+  }
+
+  // Arms
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.roundRect(-u(10), -u(15) + (sit ? u(1) : walk * u(2)), u(4.5), u(9), u(2));
+  ctx.roundRect(-u(9.4), -u(15.2) + (sit ? u(1) : walk * u(2)), u(3.6), u(8.2), u(1.8));
+  ctx.roundRect(u(5.8), -u(15.2) + (sit ? u(1) : -walk * u(2)), u(3.6), u(8.2), u(1.8));
   ctx.fill();
-  ctx.beginPath();
-  ctx.roundRect(u(5.5), -u(15) + (sit ? u(1) : -walk * u(2)), u(4.5), u(9), u(2));
-  ctx.fill();
-  // hands
-  ctx.fillStyle = skin;
-  ctx.fillRect(-u(9.5), -u(6.5) + (sit ? u(1) : walk * u(2)), u(3.5), u(2));
-  ctx.fillRect(u(6), -u(6.5) + (sit ? u(1) : -walk * u(2)), u(3.5), u(2));
-  // head
+
+  // Head
   ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.roundRect(-u(5.5), -u(23), u(11), u(10), u(3));
+  ctx.roundRect(-u(5.4), -u(24), u(10.8), u(9.6), u(3.4));
   ctx.fill();
-  // hair top (little bob)
+
+  // Hair
   ctx.fillStyle = hair;
   ctx.beginPath();
-  ctx.roundRect(-u(6), -u(24), u(12), u(4.5), u(3));
+  ctx.roundRect(-u(5.8), -u(24.6), u(11.6), u(4.2), u(2.8));
   ctx.fill();
-  ctx.fillRect(-u(6), -u(21.5), u(2), u(4));
-  ctx.fillRect(u(4), -u(21.5), u(2), u(4));
-  // eyes
+
+  // Eyes + sparkle + rosy cheeks + smile
   ctx.fillStyle = '#1c1917';
-  ctx.fillRect(-u(2.5), -u(18.5), u(2), u(2.5));
-  ctx.fillRect(u(1.5), -u(18.5), u(2), u(2.5));
-  // eye shine
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-u(2.2), -u(18.2), u(0.7), u(0.7));
-  ctx.fillRect(u(1.8), -u(18.2), u(0.7), u(0.7));
-  // cheeks
-  ctx.fillStyle = 'rgba(244,114,182,0.35)';
-  ctx.fillRect(-u(5), -u(17), u(2), u(1.2));
-  ctx.fillRect(u(3.2), -u(17), u(2), u(1.2));
-  // mouth
+  ctx.fillRect(-u(2.6), -u(19.6), u(1.8), u(2.2));
+  ctx.fillRect(u(1.4), -u(19.6), u(1.8), u(2.2));
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(-u(2.3), -u(19.3), u(0.7), u(0.7));
+  ctx.fillRect(u(1.7), -u(19.3), u(0.7), u(0.7));
+  ctx.fillStyle = 'rgba(244, 114, 182, 0.42)';
+  ctx.beginPath();
+  ctx.arc(-u(3.6), -u(17.2), u(1.1), 0, Math.PI * 2);
+  ctx.arc(u(3.6), -u(17.2), u(1.1), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#9a3412';
+  ctx.lineWidth = u(0.8);
+  ctx.beginPath();
+  ctx.arc(0, -u(16.8), u(1.4), 0.15 * Math.PI, 0.85 * Math.PI);
+  ctx.stroke();
+
+  // Vietnamese conical hat (Nón lá)
+  if (hat) {
+    ctx.fillStyle = '#fde68a';
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = u(0.9);
+    ctx.beginPath();
+    ctx.moveTo(0, -u(30.5));
+    ctx.lineTo(-u(9.5), -u(22.6));
+    ctx.lineTo(u(9.5), -u(22.6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Red chin strap hint
+    ctx.strokeStyle = '#ef4444';
+    ctx.lineWidth = u(0.6);
+    ctx.beginPath();
+    ctx.moveTo(-u(4.5), -u(22.6));
+    ctx.quadraticCurveTo(0, -u(14.5), u(4.5), -u(22.6));
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/* Detailed Vietnamese tile-roof countryside house + haystack + bamboo */
+function drawVillageScenery(ctx, W, groundY, t) {
+  // Bamboo grove on the left
+  const bambooX = W * 0.07;
+  for (let i = 0; i < 4; i++) {
+    const bx = bambooX + i * 7;
+    const sway = Math.sin(t / 700 + i) * 3;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(21, 128, 61, 0.78)' : 'rgba(22, 163, 74, 0.68)';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(bx, groundY);
+    ctx.quadraticCurveTo(bx + sway * 0.5, groundY - 26, bx + sway, groundY - 50 - (i % 2) * 8);
+    ctx.stroke();
+    // Leaves
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.75)';
+    ctx.beginPath();
+    ctx.ellipse(bx + sway + 5, groundY - 42 - (i % 2) * 8, 6, 2.2, 0.3, 0, Math.PI * 2);
+    ctx.ellipse(bx + sway - 5, groundY - 36, 5.5, 2, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Countryside house on the left-center
+  const hx = W * 0.16;
+  // Smoke curls from roof
+  for (let i = 0; i < 3; i++) {
+    const prog = ((t / 2400) + i * 0.33) % 1;
+    ctx.fillStyle = `rgba(255, 255, 255, ${(1 - prog) * 0.42})`;
+    ctx.beginPath();
+    ctx.arc(hx + 34 + Math.sin(t / 500 + i) * 4 + prog * 10, groundY - 40 - prog * 28, 3 + prog * 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // House body
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.9)';
+  ctx.beginPath();
+  ctx.roundRect(hx, groundY - 26, 42, 26, 2);
+  ctx.fill();
+  // Curved red terracotta roof
+  ctx.fillStyle = '#c2410c';
+  ctx.beginPath();
+  ctx.moveTo(hx - 6, groundY - 25);
+  ctx.quadraticCurveTo(hx + 21, groundY - 44, hx + 48, groundY - 25);
+  ctx.closePath();
+  ctx.fill();
   ctx.fillStyle = '#9a3412';
-  ctx.fillRect(-u(1), -u(15.5), u(2), u(0.8));
+  ctx.fillRect(hx - 6, groundY - 26, 54, 2.5);
+  // Door & warm glowing window
+  ctx.fillStyle = '#78350f';
+  ctx.fillRect(hx + 8, groundY - 14, 9, 14);
+  ctx.fillStyle = '#fde047';
+  ctx.fillRect(hx + 24, groundY - 17, 10, 9);
+  ctx.strokeStyle = '#92400e';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(hx + 24, groundY - 17, 10, 9);
+
+  // Golden haystack (cây rơm) next to house
+  const hayX = hx + 58;
+  ctx.fillStyle = '#eab308';
+  ctx.beginPath();
+  ctx.moveTo(hayX - 10, groundY);
+  ctx.lineTo(hayX - 8, groundY - 14);
+  ctx.lineTo(hayX, groundY - 24);
+  ctx.lineTo(hayX + 8, groundY - 14);
+  ctx.lineTo(hayX + 10, groundY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#ca8a04';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Fluttering countryside kite (cánh diều) on the right
+  const kx = W * 0.84 + Math.sin(t / 900) * 14;
+  const ky = 26 + Math.cos(t / 700) * 6;
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(W * 0.78, groundY - 12);
+  ctx.quadraticCurveTo(W * 0.81, groundY - 48, kx, ky);
+  ctx.stroke();
+  ctx.save();
+  ctx.translate(kx, ky);
+  ctx.rotate(Math.sin(t / 600) * 0.16);
+  ctx.fillStyle = '#f59e0b';
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.lineTo(9, 0);
+  ctx.lineTo(0, 11);
+  ctx.lineTo(-9, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#ef4444';
+  ctx.beginPath();
+  ctx.moveTo(0, -10);
+  ctx.lineTo(9, 0);
+  ctx.lineTo(0, 0);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 
@@ -99,7 +261,7 @@ export default function BottomVillage({ active = true }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const DPR = Math.min(window.devicePixelRatio || 1, 1);
+    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
     const resize = () => {
       const w = canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth;
@@ -113,164 +275,122 @@ export default function BottomVillage({ active = true }) {
     window.addEventListener('resize', resize);
 
     const W = () => canvas.width / DPR;
-    const groundY = H - 18;
+    const groundY = H - 20;
 
-    const chars = [];
-    const N = 7;
-    for (let i = 0; i < N; i++) {
-      chars.push({
-        x: (W() / N) * i + Math.random() * 30,
-        speed: 0.4 + Math.random() * 0.6,
-        dir: Math.random() > 0.5 ? 1 : -1,
-        s: 0.9 + Math.random() * 0.4,
-        skin: SKINS[i % SKINS.length],
-        shirt: SHIRTS[i % SHIRTS.length],
-        pants: PANTS[i % PANTS.length],
-        hair: i,
-        mode: 'walk',
-        timer: 0,
-        phase: Math.random() * 6,
-      });
-    }
-
-    const fire = { x: W() * 0.5, active: false, timer: 0 };
+    const chars = Array.from({ length: 6 }, (_, i) => ({
+      x: (W() / 6) * i + 40,
+      speed: 0.35 + Math.random() * 0.45,
+      dir: i % 2 === 0 ? 1 : -1,
+      s: 0.92 + Math.random() * 0.25,
+      skin: SKINS[i % SKINS.length],
+      shirt: SHIRTS[i % SHIRTS.length],
+      pants: PANTS[i % PANTS.length],
+      hair: i,
+      hat: i !== 2,
+      carryRice: i === 1 || i === 4,
+      mode: i === 3 ? 'chat' : 'walk',
+      timer: 4 + Math.random() * 5,
+      phase: Math.random() * 6,
+    }));
 
     let raf;
     let lastT = 0;
-    const t0 = performance.now();
     const FRAME = 1000 / 30;
 
-    const update = (t) => {
-      const elapsed = (t - t0) / 1000;
+    const update = () => {
       for (const c of chars) {
-        c.timer -= 0.016;
+        c.timer -= 0.033;
         if (c.timer <= 0) {
           const roll = Math.random();
-          c.mode = 'walk';
-          if (roll < 0.45) c.mode = 'walk';
-          else if (roll < 0.55) { c.mode = 'fight'; c.fightTimer = 2.2; }
-          else if (roll < 0.66) c.mode = 'fire';
-          else if (roll < 0.77) c.mode = 'build';
-          else c.mode = 'chat';
-          c.timer = 4 + Math.random() * 6;
-          if (c.mode === 'walk') {
+          if (roll < 0.56) {
+            c.mode = 'walk';
             c.dir = Math.random() > 0.5 ? 1 : -1;
-          } else if (c.mode === 'fire') {
-            fire.active = true;
-            fire.x = c.x;
-            fire.timer = 4;
+          } else if (roll < 0.78) {
+            c.mode = 'chat';
+          } else {
+            c.mode = 'fire';
           }
+          c.timer = 5 + Math.random() * 6;
         }
-        // always move slowly
-        c.x += c.speed * c.dir * 30 * 0.016;
-        if (c.x < 15) { c.x = 15; c.dir = 1; }
-        if (c.x > W() - 15) { c.x = W() - 15; c.dir = -1; }
-        if (c.mode === 'fight' && c.fightTimer != null) {
-          c.fightTimer -= 0.016;
-          if (c.fightTimer <= 0) c.mode = 'walk';
-        }
-        if (c.mode !== 'fight' && c.mode !== 'fire' && c.mode !== 'build' && c.mode !== 'chat') {
-          const r2 = Math.random();
-          if (r2 < 0.3) c.mode = 'chat';
-          else if (r2 < 0.45) c.mode = 'build';
-        }
-        if (fire.active) {
-          fire.timer -= 0.016;
-          if (fire.timer <= 0) fire.active = false;
+        if (c.mode === 'walk') {
+          c.x += c.speed * c.dir * 32 * 0.033;
+          if (c.x < 28) { c.x = 28; c.dir = 1; }
+          if (c.x > W() - 28) { c.x = W() - 28; c.dir = -1; }
         }
       }
     };
 
     const draw = (t) => {
-      update(t);
-      ctx.clearRect(0, 0, W(), H);
+      update();
+      const width = W();
+      ctx.clearRect(0, 0, width, H);
 
-      // ground strip
-      const grad = ctx.createLinearGradient(0, groundY, 0, H);
-      grad.addColorStop(0, 'rgba(120, 80, 40, 0.35)');
-      grad.addColorStop(1, 'rgba(80, 50, 30, 0.55)');
+      // Soft horizon paddy grass rim
+      const grad = ctx.createLinearGradient(0, groundY - 4, 0, H);
+      grad.addColorStop(0, 'rgba(132, 204, 22, 0.45)');
+      grad.addColorStop(0.35, 'rgba(120, 80, 32, 0.55)');
+      grad.addColorStop(1, 'rgba(69, 39, 15, 0.78)');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, groundY, W(), H - groundY);
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.fillRect(0, groundY, W(), 2);
+      ctx.fillRect(0, groundY, width, H - groundY);
 
-      // fire
-      if (fire.active) {
-        const f = fire.x;
-        const flick = Math.sin(t / 90) * 2;
-        ctx.fillStyle = 'rgba(251,146,60,0.9)';
-        ctx.fillRect(f - 4, groundY - 14 + flick, 8, 14);
-        ctx.fillStyle = 'rgba(254,215,170,0.95)';
-        ctx.fillRect(f - 2, groundY - 10 + flick, 4, 10);
-        ctx.fillStyle = 'rgba(251,191,36,0.5)';
+      // Sunlit grass top edge
+      ctx.fillStyle = 'rgba(254, 240, 138, 0.48)';
+      ctx.fillRect(0, groundY, width, 2);
+
+      // Swaying foreground rice tufts along the dike
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.lineWidth = 1.6;
+      for (let gx = 16; gx < width; gx += 28) {
+        const sw = Math.sin(t / 420 + gx * 0.05) * 3;
         ctx.beginPath();
-        ctx.arc(f, groundY - 16, 14, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(gx, groundY);
+        ctx.quadraticCurveTo(gx + sw, groundY - 7, gx + sw * 1.4, groundY - 12);
+        ctx.stroke();
       }
 
-      // houses
-      let houseX = W() * 0.18;
-      ctx.fillStyle = 'rgba(255,248,230,0.5)';
-      ctx.fillRect(houseX, groundY - 22, 26, 22);
-      ctx.fillStyle = 'rgba(180,83,9,0.6)';
-      ctx.beginPath();
-      ctx.moveTo(houseX - 3, groundY - 22);
-      ctx.lineTo(houseX + 13, groundY - 34);
-      ctx.lineTo(houseX + 29, groundY - 22);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(120,53,15,0.6)';
-      ctx.fillRect(houseX + 10, groundY - 12, 6, 12);
+      drawVillageScenery(ctx, width, groundY, t);
 
-      // characters
+      // Villagers
       for (const c of chars) {
-        const walkPhase = c.mode === 'walk' ? Math.sin(t / 120 + c.phase) : 0;
-        if (c.mode === 'fight') {
-          const jitter = Math.sin(t / 40 + c.phase) * 2;
-          drawChar(ctx, c.x + jitter, groundY, c.s, c.skin, c.shirt, c.pants, 0.6, c.dir, false, c.hair);
-        } else if (c.mode === 'fire') {
-          drawChar(ctx, c.x - 14, groundY, c.s, c.skin, c.shirt, c.pants, 0, -1, true, c.hair);
-          drawChar(ctx, c.x + 14, groundY, c.s, c.skin, c.shirt, c.pants, 0, 1, true, c.hair);
-          // fire drawn under
-          const flick = Math.sin(t / 90 + c.phase) * 2;
-          ctx.fillStyle = 'rgba(251,146,60,0.9)';
-          ctx.fillRect(c.x - 4, groundY - 14 + flick, 8, 14);
-          ctx.fillStyle = 'rgba(254,215,170,0.95)';
-          ctx.fillRect(c.x - 2, groundY - 10 + flick, 4, 10);
-        } else if (c.mode === 'build') {
-          drawChar(ctx, c.x, groundY, c.s, c.skin, c.shirt, c.pants, 0, 1, false, c.hair);
-          ctx.fillStyle = 'rgba(120,53,15,0.7)';
-          ctx.fillRect(c.x + 18, groundY - 14, 12, 14);
-          ctx.fillRect(c.x + 15, groundY - 20, 18, 2);
+        const walkPhase = c.mode === 'walk' ? Math.sin(t / 130 + c.phase) : 0;
+        if (c.mode === 'fire') {
+          drawVillager(ctx, c.x - 15, groundY, c.s, c.skin, c.shirt, c.pants, 0, 1, { sit: true, hat: c.hat, hairIdx: c.hair });
+          drawVillager(ctx, c.x + 15, groundY, c.s, SKINS[(c.hair + 1) % SKINS.length], SHIRTS[(c.hair + 2) % SHIRTS.length], c.pants, 0, -1, { sit: true, hat: true, hairIdx: c.hair + 1 });
+          const flick = Math.sin(t / 85 + c.phase) * 2;
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.92)';
+          ctx.beginPath();
+          ctx.moveTo(c.x - 5, groundY);
+          ctx.quadraticCurveTo(c.x, groundY - 18 + flick, c.x + 5, groundY);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.95)';
+          ctx.beginPath();
+          ctx.moveTo(c.x - 2.5, groundY);
+          ctx.quadraticCurveTo(c.x, groundY - 11 + flick, c.x + 2.5, groundY);
+          ctx.fill();
         } else if (c.mode === 'chat') {
-          drawChar(ctx, c.x - 12, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase * 0.3, 1, false, c.hair);
-          drawChar(ctx, c.x + 12, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase * 0.3, -1, false, c.hair);
+          drawVillager(ctx, c.x - 12, groundY, c.s, c.skin, c.shirt, c.pants, 0, 1, { hat: c.hat, hairIdx: c.hair });
+          drawVillager(ctx, c.x + 12, groundY, c.s, SKINS[(c.hair + 2) % SKINS.length], SHIRTS[(c.hair + 3) % SHIRTS.length], c.pants, 0, -1, { hat: false, hairIdx: c.hair + 2 });
           const bx = c.x;
-          const by = groundY - 38;
-          ctx.fillStyle = '#ffffff';
+          const by = groundY - 40;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
           ctx.beginPath();
-          ctx.roundRect(bx - 16, by - 11, 32, 22, 10);
+          ctx.roundRect(bx - 15, by - 10, 30, 19, 9);
           ctx.fill();
-          // bubble tail
-          ctx.beginPath();
-          ctx.moveTo(bx - 4, by + 11);
-          ctx.lineTo(bx - 10, by + 18);
-          ctx.lineTo(bx + 3, by + 11);
-          ctx.closePath();
-          ctx.fill();
-          // typing dots
-          const d = Math.floor(t / 250) % 3;
-          for (let i = 0; i < 3; i++) {
-            ctx.fillStyle = i === d ? '#3b82f6' : 'rgba(59,130,246,0.3)';
+          const dot = Math.floor(t / 280) % 3;
+          for (let d = 0; d < 3; d++) {
+            ctx.fillStyle = d === dot ? '#d97706' : 'rgba(217, 119, 6, 0.35)';
             ctx.beginPath();
-            ctx.arc(bx - 7 + i * 7, by - 1, 2.6, 0, Math.PI * 2);
+            ctx.arc(bx - 6 + d * 6, by - 0.5, 2.2, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          drawChar(ctx, c.x, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase, c.dir, false, c.hair);
+          drawVillager(ctx, c.x, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase, c.dir, {
+            hat: c.hat,
+            carryRice: c.carryRice,
+            hairIdx: c.hair,
+          });
         }
       }
-
     };
 
     const loop = (t) => {
@@ -289,7 +409,6 @@ export default function BottomVillage({ active = true }) {
     document.addEventListener('visibilitychange', onVisibility);
 
     raf = requestAnimationFrame(loop);
-
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
@@ -300,7 +419,7 @@ export default function BottomVillage({ active = true }) {
   if (!active) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-20">
       <canvas ref={canvasRef} className="block w-full" />
     </div>
   );
