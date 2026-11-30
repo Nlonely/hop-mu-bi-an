@@ -185,10 +185,10 @@ export default function ThreeScene({ showHeroBox = true, highMotion = true, onPe
   const quality = useMemo(() => {
     const low = typeof window !== 'undefined' && (window.innerWidth < 768 || (navigator.hardwareConcurrency || 8) <= 4);
     return {
-      dpr: low ? [1, 1] : [1, 1.5],
-      orbs: highMotion ? (low ? 8 : 16) : 4,
-      sparkles: highMotion ? (low ? 50 : 90) : 20,
-      swirl: highMotion ? (low ? 20 : 40) : 0,
+      dpr: low ? [1, 1] : [1, 1.25],
+      orbs: highMotion ? (low ? 6 : 12) : 3,
+      sparkles: highMotion ? (low ? 35 : 60) : 15,
+      swirl: highMotion ? (low ? 14 : 28) : 0,
       chrome: false,
       vignette: !low,
     };
@@ -207,11 +207,8 @@ export default function ThreeScene({ showHeroBox = true, highMotion = true, onPe
         <directionalLight position={[-8, 14, 8]} intensity={1.1} color="#ffd9a0" />
         <MinecraftCharacter position={[-5, -2.1, 2]} skin="#e8c39e" shirt="#22c55e" pants="#3b82f6" speed={0.5} walkRange={7} />
         <MinecraftCharacter position={[4, -2.1, -1]} skin="#e8b48a" shirt="#f59e0b" pants="#8b5cf6" speed={0.7} walkRange={8} />
-        <MinecraftCharacter position={[-8, -2.1, -3]} scale={0.45} skin="#f0c8a0" shirt="#ef4444" pants="#3b82f6" speed={0.9} walkRange={9} phase={1} />
-        <MinecraftCharacter position={[9, -2.1, -2]} scale={0.4} skin="#d9a066" shirt="#8b5cf6" pants="#22c55e" speed={1.1} walkRange={7} phase={2} />
-        <MinecraftCharacter position={[0, -2.1, 4]} scale={0.35} skin="#e8c39e" shirt="#f59e0b" pants="#64748b" speed={1.3} walkRange={6} phase={3} />
-        <MinecraftCharacter position={[-12, -2.1, -5]} scale={0.5} skin="#c98d5e" shirt="#0ea5e9" pants="#ef4444" speed={0.8} walkRange={10} phase={4} />
-        <MinecraftCharacter position={[6, -2.1, -6]} scale={0.38} skin="#e8b48a" shirt="#22c55e" pants="#f59e0b" speed={1.2} walkRange={5} phase={5} />
+        <MinecraftCharacter position={[-9, -2.1, -4]} scale={0.45} skin="#f0c8a0" shirt="#ef4444" pants="#3b82f6" speed={0.9} walkRange={9} phase={1} />
+        <MinecraftCharacter position={[8, -2.1, -5]} scale={0.4} skin="#d9a066" shirt="#8b5cf6" pants="#22c55e" speed={1.1} walkRange={7} phase={2} />
         {showHeroBox && (
           <>
             <GoldMysteryBox pulse={pulseRef} />
@@ -220,7 +217,7 @@ export default function ThreeScene({ showHeroBox = true, highMotion = true, onPe
         )}
         <FloatingOrbs count={quality.orbs} />
         <Sparkles count={quality.sparkles} scale={[22, 9, 10]} position={[0, 2.5, 0]} size={2} speed={0.35} opacity={0.5} color="#ffd700" />
-        <ContactShadows position={[0, -2.2, 0]} opacity={0.45} scale={28} blur={2.6} far={5} resolution={256} color="#1a0f05" />
+        <ContactShadows position={[0, -2.2, 0]} opacity={0.4} scale={28} blur={2.8} far={5} resolution={128} color="#1a0f05" />
 
         <PerformanceMonitor onDecline={onPerfChange} flipflops={2} onIncline={() => {}}>
           <EffectComposer multisampling={quality.chrome ? 4 : 0}>

@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react';
-import ThreeScene from './components/ThreeScene';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import WelcomeScreen from './components/WelcomeScreen';
 import Navbar from './components/Navbar';
 import GameBoard from './components/GameBoard';
@@ -8,7 +7,9 @@ import QuestionModal from './components/QuestionModal';
 import ResultModal from './components/ResultModal';
 import RulesBoard from './components/RulesBoard';
 import ProgressPopup from './components/ProgressPopup';
-import BottomVillage from './components/BottomVillage';
+
+const ThreeScene = lazy(() => import('./components/ThreeScene'));
+const BottomVillage = lazy(() => import('./components/BottomVillage'));
 import { BG_THEMES } from './data/themes';
 import { MCQ_QUESTIONS, ADVANCED_QUESTIONS, TF_SETS, MYSTERY_BUFFS } from './data/questions';
 import { sound } from './utils/sound';
@@ -96,13 +97,15 @@ export default function App() {
     <div className={`relative min-h-screen text-white ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}>
       {uiStyle === 'liquid' && <div className="liquid-bg" />}
       {view === 'welcome' && (
-        <ThreeScene
-          showHeroBox
-          highMotion={highMotion}
-          onPerfChange={() => setHighMotion(false)}
-        />
+        <Suspense fallback={null}>
+          <ThreeScene
+            showHeroBox
+            highMotion={highMotion}
+            onPerfChange={() => setHighMotion(false)}
+          />
+          <BottomVillage active />
+        </Suspense>
       )}
-      <BottomVillage active />
       <div className="relative z-10">
         {view === 'welcome' ? (
           <WelcomeScreen

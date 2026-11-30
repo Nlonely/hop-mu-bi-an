@@ -99,7 +99,7 @@ export default function BottomVillage({ active = true }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const DPR = Math.min(window.devicePixelRatio || 1, 1.25);
+    const DPR = Math.min(window.devicePixelRatio || 1, 1);
 
     const resize = () => {
       const w = canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth;

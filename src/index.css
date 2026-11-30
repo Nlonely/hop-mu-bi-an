@@ -200,8 +200,6 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  transform: translateZ(0);
-  will-change: background-position;
   background:
     radial-gradient(circle at 10% 15%, rgba(255, 204, 102, 0.55), transparent 40%),
     radial-gradient(circle at 30% 40%, rgba(255, 154, 130, 0.4), transparent 42%),
@@ -211,31 +209,34 @@
     radial-gradient(circle at 8% 82%, rgba(105, 240, 174, 0.48), transparent 43%),
     radial-gradient(circle at 55% 60%, rgba(80, 200, 255, 0.35), transparent 48%),
     linear-gradient(150deg, #eef2ff 0%, #fef3c7 22%, #d9f4ff 44%, #f3e8ff 66%, #fde7f5 84%, #dcfce7 100%);
-  background-size: 180% 180%;
-  animation: bg-mesh 32s ease infinite;
-}
-@keyframes bg-mesh {
-  0%, 100% { background-position: 0% 0%; }
-  50% { background-position: 100% 100%; }
 }
 
 .liquid-bg::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -10%;
   background:
-    radial-gradient(ellipse at 25% 35%, rgba(255,255,255,0.6), transparent 50%),
-    radial-gradient(ellipse at 75% 65%, rgba(255,255,255,0.5), transparent 50%),
-    radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.4), transparent 45%);
-  filter: blur(28px);
+    radial-gradient(ellipse at 25% 35%, rgba(255,255,255,0.5), transparent 50%),
+    radial-gradient(ellipse at 75% 65%, rgba(255,255,255,0.4), transparent 50%);
+  filter: blur(24px);
+  transform: translateZ(0);
   will-change: transform;
-  animation: bg-float 18s ease-in-out infinite;
+  animation: bg-float 20s ease-in-out infinite;
 }
 @keyframes bg-float {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(2%, -2%) scale(1.05); }
-  66% { transform: translate(-2%, 2%) scale(0.97); }
+  50% { transform: translate(1%, 1%) scale(1.03); }
 }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
