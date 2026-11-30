@@ -165,7 +165,7 @@ export default function OlympiaBoard({ onExit }) {
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
             <span className="text-xs font-bold text-slate-200">{answeredCount}/60 đã trả lời</span>
           </div>
-          {allDone && (
+          {answeredCount > 0 && (
             <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
               onClick={() => setShowReview(true)}
               className="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-emerald-500/30 transition hover:brightness-110">
@@ -261,7 +261,7 @@ export default function OlympiaBoard({ onExit }) {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/10 font-display text-sm font-extrabold text-amber-300">
                       {String.fromCharCode(65 + idx)}
                     </span>
-                    <span>{opt}</span>
+                    <span>{String(opt).replace(/^[A-D]\.\s*/i, '')}</span>
                     {answered && idx === question.answer && <CheckCircle2 className="ml-auto h-5 w-5 shrink-0 text-emerald-400" />}
                     {answered && idx === selected && idx !== question.answer && <XCircle className="ml-auto h-5 w-5 shrink-0 text-rose-400" />}
                   </button>

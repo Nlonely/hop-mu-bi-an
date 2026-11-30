@@ -104,19 +104,34 @@ export default function App() {
     setCombo(0);
   }, []);
 
+  const toggleTeamMode = useCallback(() => {
+    sound.playClick();
+    setTeamMode((v) => !v);
+  }, []);
+
   return (
-    <div className={`relative min-h-screen text-white ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}>
-      {uiStyle === 'liquid' && <div className="liquid-bg" />}
-      {view === 'welcome' && (
-        <>
-          <ThreeScene
-            showHeroBox
-            highMotion={highMotion}
-            onPerfChange={() => setHighMotion(false)}
-          />
-          <BottomVillage active />
-        </>
+    <div
+      className={`relative min-h-screen text-white transition-colors duration-700 ${uiStyle === 'liquid' ? 'ui-liquid' : ''}`}
+      style={{ background: theme.skyGradient }}
+    >
+      {/* Theme-synced atmospheric countryside sky & 3D scene */}
+      {gameMode !== 'olympia' || view === 'welcome' ? (
+        <ThreeScene
+          theme={theme}
+          showHeroBox={view === 'welcome'}
+          ambientOnly={view !== 'welcome'}
+          highMotion={highMotion}
+          onPerfChange={() => setHighMotion(false)}
+        />
+      ) : null}
+
+      {view === 'welcome' && <BottomVillage active />}
+
+      {/* Subtle readability veil during gameplay so countryside 3D stays crisp behind cards */}
+      {view === 'game' && gameMode === 'normal' && (
+        <div className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-b from-slate-950/35 via-slate-900/20 to-slate-950/45" />
       )}
+
       <div className="relative z-10">
         {view === 'welcome' ? (
           <WelcomeScreen
@@ -159,6 +174,7 @@ export default function App() {
               combo={combo}
               score={score}
               teamMode={teamMode}
+              onToggleTeamMode={toggleTeamMode}
               teams={teams}
               activeTeam={activeTeam}
               onSelectTeam={setActiveTeam}

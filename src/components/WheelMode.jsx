@@ -13,6 +13,9 @@ const SEG_COLORS = {
 };
 
 function describeArc(cx, cy, r, angle0, angle1) {
+  if (angle1 - angle0 >= 359.99) {
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+  }
   const a0 = ((angle0 - 90) * Math.PI) / 180;
   const a1 = ((angle1 - 90) * Math.PI) / 180;
   const x0 = cx + r * Math.cos(a0);
@@ -36,7 +39,7 @@ export default function WheelMode({ items, section = 'all', results, score, onOp
   const openItems = useMemo(() => items.filter((it) => !results[it.id]), [items, results]);
   const n = openItems.length;
   const seg = n > 0 ? 360 / n : 0;
-  const r = 260;
+  const r = 252;
   const C = 300;
 
   const segments = useMemo(
@@ -48,6 +51,11 @@ export default function WheelMode({ items, section = 'all', results, score, onOp
     [openItems]
   );
 
+  const rimStuds = useMemo(
+    () => Array.from({ length: 24 }, (_, idx) => polarToXY(C, C, r + 14, idx * 15)),
+    []
+  );
+
   const completed = items.length - openItems.length;
   const progressPct = items.length > 0 ? Math.round((completed / items.length) * 100) : 0;
 
@@ -55,49 +63,59 @@ export default function WheelMode({ items, section = 'all', results, score, onOp
     if (spinning || n === 0) return;
     setSpinning(true);
     const pickIdx = Math.floor(Math.random() * n);
-    const targetSeg = pickIdx;
-    const segCenter = targetSeg * seg + seg / 2;
+    const segCenter = pickIdx * seg + seg / 2;
     const prev = spinRef.current;
     const fullTurns = 5 + Math.floor(Math.random() * 3);
-    const targetAbs = prev + fullTurns * 360 + (360 - segCenter);
-    const next = Math.round(targetAbs / 5) * 5;
+
+    // Chuẩn hóa góc dư của lượt trước để mũi tên luôn dừng chính xác giữa ô được chọn
+    const desiredMod = ((360 - segCenter) % 360 + 360) % 360;
+    const currentMod = ((prev % 360) + 360) % 360;
+    let delta = desiredMod - currentMod;
+    if (delta < 0) delta += 360;
+    const next = prev + fullTurns * 360 + delta;
     spinRef.current = next;
 
     let tick = 0;
-    const ticker = setInterval(() => { sound.playTick(); tick += 1; if (tick >= 18) clearInterval(ticker); }, 90);
+    const ticker = setInterval(() => {
+      sound.playTick();
+      tick += 1;
+      if (tick >= 20) clearInterval(ticker);
+    }, 95);
 
     setRotation(next);
     setTimeout(() => {
       setSpinning(false);
       sound.playClick();
       const picked = openItems[pickIdx];
-      setTimeout(() => onOpenBag(picked, picked.isTrueFalse), 350);
+      if (picked) {
+        setTimeout(() => onOpenBag(picked, picked.isTrueFalse), 320);
+      }
     }, 4200);
   };
 
   if (n === 0) {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
-        <Nut className="h-16 w-16 text-slate-400" />
-        <p className="text-sm font-bold text-slate-400">Đã mở hết túi trong phần này!</p>
-        <p className="text-xs text-slate-500">Điểm hiện tại: {score}đ</p>
+        <Nut className="h-16 w-16 text-amber-300/70" />
+        <p className="text-sm font-bold text-slate-200">Đã mở hết túi trong phần này!</p>
+        <p className="text-xs text-slate-400">Điểm hiện tại: {score}đ</p>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col items-center gap-6 py-4">
-      <div className="glass-light w-full max-w-xl rounded-3xl p-4 shadow-xl">
+      <div className="glass-light frame-soft w-full max-w-xl rounded-3xl p-4 shadow-xl">
         <div className="mb-2 flex items-center justify-between">
           <span className="text-sm font-extrabold text-slate-800">
-            {section === 'all' ? 'Toàn bộ túi' : `Phần ${section.slice(-1)}`}
+            {section === 'all' ? 'Toàn bộ túi mù' : `Phần ${section.slice(-1)}`}
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-700">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-800">
             <Trophy className="h-3.5 w-3.5" /> {score} đ
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/70">
+          <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/80">
             <div
               className="h-full rounded-full bg-gradient-to-r from-emerald-500 via-lime-400 to-amber-400 transition-all duration-500"
               style={{ width: `${progressPct}%` }}
@@ -107,39 +125,63 @@ export default function WheelMode({ items, section = 'all', results, score, onOp
         </div>
       </div>
 
-      <div className="relative rounded-[3rem] p-6">
-        <div className="aura-blob left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 bg-amber-400/20" />
-        <div className="relative" style={{ width: C * 2, height: C * 2 }}>
-          <div className="absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-2">
-            <div className="h-0 w-0 border-l-[14px] border-r-[14px] border-t-[28px] border-l-transparent border-r-transparent border-t-amber-400 drop-shadow-lg" />
+      <div className="relative rounded-[3rem] p-3 sm:p-5">
+        <div className="aura-blob left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 bg-amber-400/25" />
+        <div className="relative mx-auto w-[320px] max-w-[92vw] aspect-square sm:w-[540px]">
+          {/* Pointer */}
+          <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-2.5">
+            <div className="h-0 w-0 border-l-[15px] border-r-[15px] border-t-[32px] border-l-transparent border-r-transparent border-t-amber-400 drop-shadow-[0_4px_10px_rgba(245,158,11,0.75)]" />
           </div>
           <motion.div
             animate={{ rotate: rotation }}
-            transition={{ duration: 4.2, ease: [0.12, 0.8, 0.2, 1] }}
+            transition={{ duration: 4.2, ease: [0.12, 0.82, 0.18, 1] }}
             className="h-full w-full"
           >
-            <svg width={C * 2} height={C * 2} viewBox={`0 0 ${C * 2} ${C * 2}`}>
-              <circle cx={C} cy={C} r={r + 16} fill="#1e293b" stroke="#f59e0b" strokeWidth={6} />
+            <svg viewBox={`0 0 ${C * 2} ${C * 2}`} className="h-full w-full drop-shadow-[0_18px_36px_rgba(15,23,42,0.45)]">
+              <defs>
+                <radialGradient id="wheelHub" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stopColor="#fef08a" />
+                  <stop offset="55%" stopColor="#f59e0b" />
+                  <stop offset="100%" stopColor="#b45309" />
+                </radialGradient>
+              </defs>
+              <circle cx={C} cy={C} r={r + 24} fill="#1e293b" stroke="#f59e0b" strokeWidth={6} />
+              <circle cx={C} cy={C} r={r + 5} fill="none" stroke="#fde68a" strokeWidth={2} strokeOpacity={0.5} />
+              {rimStuds.map((pt, idx) => (
+                <circle key={idx} cx={pt.x} cy={pt.y} r={3.5} fill={idx % 2 === 0 ? '#fef08a' : '#fbbf24'} />
+              ))}
               {segments.map((s) => (
-                <path key={s.i} d={describeArc(C, C, r, s.i * seg, (s.i + 1) * seg)} fill={s.color} stroke="#0f172a" strokeWidth={2} />
+                <path
+                  key={s.it.id}
+                  d={describeArc(C, C, r, s.i * seg, (s.i + 1) * seg)}
+                  fill={s.color}
+                  stroke="#0f172a"
+                  strokeWidth={2}
+                />
               ))}
               {segments.map((s) => {
                 const mid = s.i * seg + seg / 2;
-                const { x, y } = polarToXY(C, C, r - 46, mid);
+                const { x, y } = polarToXY(C, C, r - 44, mid);
                 const label = s.it.isTrueFalse ? 'Đ/S' : String(s.it.number);
                 return (
-                  <text key={s.i} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
+                  <text
+                    key={s.it.id}
+                    x={x}
+                    y={y}
+                    textAnchor="middle"
+                    dominantBaseline="middle"
                     fill={s.it.isTrueFalse && !s.it.advanced ? '#451a03' : '#ffffff'}
-                    fontSize={s.it.isTrueFalse ? 20 : 30}
+                    fontSize={n > 28 ? 16 : s.it.isTrueFalse ? 19 : 26}
                     fontWeight={800}
                     fontFamily="'Space Grotesk', sans-serif"
-                    style={{ userSelect: 'none' }}>
+                    style={{ userSelect: 'none' }}
+                  >
                     {label}
                   </text>
                 );
               })}
-              <circle cx={C} cy={C} r={34} fill="#fbbf24" stroke="#78350f" strokeWidth={5} />
-              <circle cx={C} cy={C} r={14} fill="#78350f" />
+              <circle cx={C} cy={C} r={36} fill="url(#wheelHub)" stroke="#78350f" strokeWidth={5} />
+              <circle cx={C} cy={C} r={13} fill="#451a03" />
             </svg>
           </motion.div>
         </div>
@@ -149,13 +191,13 @@ export default function WheelMode({ items, section = 'all', results, score, onOp
         <button
           onClick={handleSpin}
           disabled={spinning}
-          className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 px-8 py-3.5 text-base font-extrabold text-white shadow-xl shadow-amber-500/30 transition hover:scale-105 hover:brightness-105 active:scale-95 disabled:opacity-40"
+          className="btn-gold inline-flex items-center gap-2.5 rounded-full px-8 py-3.5 text-base font-extrabold transition hover:scale-105 active:scale-95 disabled:opacity-40"
         >
           <Dices className="h-5 w-5" />
           {spinning ? 'Đang quay...' : `Quay Vòng Quay (${n})`}
         </button>
-        <p className="text-xs font-semibold text-slate-400">
-          {n} túi chưa mở • quay trúng sẽ xóa khỏi vòng quay
+        <p className="text-xs font-semibold text-slate-200/90 drop-shadow">
+          {n} túi chưa mở • quay trúng sẽ tự động loại khỏi vòng quay
         </p>
       </div>
     </div>
