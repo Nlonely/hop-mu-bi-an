@@ -485,6 +485,89 @@ export const TF_SETS = {
   ],
 };
 
+export const MCQ_DETAILS = {
+  'mcq-1': {
+    fact: 'VN có 4 ngư trường trọng điểm (Hải Phòng–Quảng Ninh, Ninh Thuận–Bình Thuận–BRVT, Cà Mau–Kiên Giang, Hoàng Sa–Trường Sa), bờ biển dài 3.260 km. 2024, tổng sản lượng thủy sản đạt ~9,4 triệu tấn.',
+    note: 'Từ khóa "ngư trường trọng điểm + hải sản phong phú" đúng bản chất câu hỏi về thế mạnh tự nhiên khai thác.',
+  },
+  'mcq-2': {
+    fact: 'Hệ thống sông ngòi dày đặc (2.360 con sông dài >10km), bãi triều, đầm phá, rừng ngập mặn — diện tích mặt nước nuôi trồng cả nước ~1,1 triệu ha (chủ yếu ĐBSCL).',
+    note: 'ĐBSCL chiếm ~70% diện tích nuôi trồng và ~60% sản lượng nuôi trồng cả nước.',
+  },
+  'mcq-3': {
+    fact: 'Rừng đầu nguồn giữ vai trò phòng hộ: điều tiết dòng chảy, chống xói mòn. VN có ~10,3 triệu ha rừng phòng hộ & đặc dụng (chiếm ~72% tổng diện tích rừng).',
+    note: 'Khác biệt giữa rừng sản xuất (cung gỗ) và rừng phòng hộ (bảo vệ) là chìa khóa.',
+  },
+  'mcq-4': {
+    fact: 'VN có ~3.000 điểm có nguy cơ sạt lở; trồng rừng đầu nguồn giúp giảm 30-50% dòng chảy bề mặt. Độ che phủ rừng toàn quốc đạt ~42% (2024).',
+    note: 'Giải pháp trực tiếp nhất cho lũ quét/sạt lở là phục hồi rừng phòng hộ.',
+  },
+  'mcq-5': {
+    fact: 'Khoanh nuôi tái sinh áp dụng trên ~600 nghìn ha rừng nghèo kiệt mỗi năm; giúp phục hồi tự nhiên không cần trồng lại.',
+    note: 'Phân biệt: khoanh nuôi = bảo vệ để tái sinh; trồng mới = gieo trồng chủ động.',
+  },
+  'mcq-6': {
+    fact: 'Chương trình trồng mới 1 tỷ cây xanh (2021-2025) góp phần nâng độ che phủ rừng lên ~42%.',
+    note: 'Ba trụ cột: trồng, chăm sóc, bảo vệ — thiếu một liền không bền vững.',
+  },
+  'mcq-7': {
+    fact: 'Dù diện tích rừng tăng (14,7 triệu ha năm 2023), chất lượng thấp: rừng giàu chỉ ~4%, rừng nghèo & tái sinh chiếm phần lớn.',
+    note: 'Đây là nghịch lý "tăng diện tích nhưng giảm chất lượng" — đáp án nhắm vào chất lượng.',
+  },
+  'mcq-8': {
+    fact: 'Phát triển bền vững lâm nghiệp = trồng + khoanh nuôi + phục hồi + bảo vệ. VN đặt mục tiêu độ che phủ ổn định ~42-43%.',
+    note: 'Nhấn mạnh sự kết hợp đồng bộ, không hành động đơn lẻ.',
+  },
+  'mcq-9': {
+    fact: 'Giao đất giao rừng cho ~1,5 triệu hộ dân, góp phần giảm khai thác trái phép và tăng hiệu quả quản lý.',
+    note: 'Giải pháp quản lý trọng tâm = gắn trách nhiệm người dân với quyền lợi.',
+  },
+  'mcq-10': {
+    fact: 'VN có 34 vườn quốc gia, 59 khu bảo tồn, 9 khu dự trữ sinh quyển thế giới (UNESCO) — phục vụ bảo tồn đa dạng sinh học.',
+    note: 'Hệ rừng đặc dụng nhằm bảo tồn, không phải khai thác.',
+  },
+  'mcq-11': {
+    fact: 'Hệ sinh thái rừng VN thuộc 1 trong 16 "điểm nóng" đa dạng sinh học toàn cầu, với ~11.000 loài thực vật.',
+    note: '"Phong phú, đa dạng" là đặc trưng nổi bật nhất.',
+  },
+  'mcq-12': {
+    fact: 'Diện tích rừng tăng từ ~12,5 triệu ha (1990) lên ~14,7 triệu ha (2023); độ che phủ đạt ~42% — xu hướng tăng rõ rệt.',
+    note: 'Số liệu lịch sử chứng minh xu hướng tăng liên tục.',
+  },
+  'mcq-13': {
+    fact: 'Cơ cấu thủy sản chuyển dịch: nuôi trồng tăng từ ~53% (2010) lên ~60% sản lượng (2024) — giảm dần khai thác.',
+    note: 'Nuôi trồng chủ động hơn, giảm áp lực lên nguồn lợi tự nhiên.',
+  },
+  'mcq-14': {
+    fact: 'Diện tích nuôi trồng mở rộng + ứng dụng công nghệ cao (nuôi tôm siêu thâm canh, biofloc) giúp sản lượng nuôi tăng ~5-6%/năm.',
+    note: 'Công nghệ và quy mô là động lực chính của tăng trưởng nuôi trồng.',
+  },
+  'mcq-15': {
+    fact: 'Xuất khẩu thủy sản VN 2024 đạt ~10 tỷ USD — chế biến sâu giúp đa dạng sản phẩm và đạt tiêu chuẩn xuất khẩu.',
+    note: 'Chế biến = tăng giá trị gia tăng và mở rộng thị trường.',
+  },
+  'mcq-16': {
+    fact: 'Nguồn lợi ven bờ suy giảm do khai thác quá mức; VN khuyến khích nuôi trồng bền vững và đánh bắt xa bờ.',
+    note: 'Phát triển bền vững = bảo vệ nguồn lợi + đẩy mạnh nuôi trồng.',
+  },
+  'mcq-17': {
+    fact: 'Cơ sở hạ tầng nghề cá: ~120 cảng cá, đội tàu khai thác ~90.000 chiếc (nhiều tàu công suất lớn).',
+    note: 'Cơ sở vật chất – kỹ thuật là thế mạnh kinh tế – xã hội vượt trội.',
+  },
+  'mcq-18': {
+    fact: 'Bão đổ bộ trung bình 4-6 cơn/năm; ô nhiễm nước ở một số cửa sông, vùng nuôi là thách thức lớn.',
+    note: 'Thiên tai và suy thoái môi trường là rào cản chính.',
+  },
+  'mcq-19': {
+    fact: 'Khai thác xa bờ giảm áp lực ven bờ, tận dụng vùng biển rộng 1 triệu km² và khẳng định chủ quyền.',
+    note: 'Hai ý nghĩa: sinh thái (giảm áp lực) + kinh tế an ninh.',
+  },
+  'mcq-20': {
+    fact: 'VN đặt mục tiêu giảm khai thác ven bờ, tăng khai thác xa bờ; khai thác hợp lý gắn với bảo vệ nguồn lợi.',
+    note: '"Hợp lý + bảo vệ" là biện pháp cốt lõi cho phát triển bền vững.',
+  },
+};
+
 export const MYSTERY_BUFFS = [
   { id: 'double', name: 'Nhân Đôi Điểm (x2)', desc: 'Trả lời đúng túi này nhận gấp đôi số điểm!', icon: 'Zap', color: 'from-amber-400 to-orange-500' },
   { id: 'shield', name: 'Lá Chắn Combo', desc: 'Bảo vệ chuỗi Combo ngay cả khi chọn sai!', icon: 'ShieldCheck', color: 'from-cyan-400 to-blue-500' },

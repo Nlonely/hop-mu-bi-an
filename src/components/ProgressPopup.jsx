@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Trophy, CheckCircle2, Circle, Compass } from 'lucide-react';
+import { Trophy, CheckCircle2, Circle, Compass, Zap } from 'lucide-react';
 
 export default function ProgressPopup({ openedCount, totalCount, score, combo }) {
   const pct = totalCount > 0 ? Math.round((openedCount / totalCount) * 100) : 0;
@@ -10,7 +10,7 @@ export default function ProgressPopup({ openedCount, totalCount, score, combo })
       initial={{ opacity: 0, x: 60 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="fixed right-5 top-1/2 z-40 hidden w-72 -translate-y-1/2 lg:block"
+      className="fixed right-5 top-1/2 z-40 hidden w-80 -translate-y-1/2 lg:block"
     >
       <div className="liquid-glass rounded-[2rem] p-5 shadow-2xl">
         <div className="mb-3 flex items-center gap-2.5">
@@ -45,13 +45,20 @@ export default function ProgressPopup({ openedCount, totalCount, score, combo })
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-700">{score} đ</span>
           </div>
           <div className="flex items-center justify-between text-sm font-bold">
-            <span className="inline-flex items-center gap-1.5 text-slate-600"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Còn lại</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-600"><CheckCircle2 className="h-4 w-4 text-emerald-500" /> Đã mở</span>
+            <span className="text-slate-700">{openedCount}</span>
+          </div>
+          <div className="flex items-center justify-between text-sm font-bold">
+            <span className="inline-flex items-center gap-1.5 text-slate-600"><Circle className="h-4 w-4 text-orange-400" /> Còn lại</span>
             <span className="text-slate-700">{remaining}</span>
           </div>
           <div className="flex items-center justify-between text-sm font-bold">
-            <span className="inline-flex items-center gap-1.5 text-slate-600"><Circle className="h-4 w-4 text-orange-400" /> Combo</span>
+            <span className="inline-flex items-center gap-1.5 text-slate-600"><Zap className="h-4 w-4 text-amber-400" /> Combo</span>
             <span className="text-slate-700">x{combo}</span>
           </div>
+        </div>
+        <div className="mt-3 rounded-xl bg-emerald-500/10 px-3 py-2 text-[10px] font-semibold text-emerald-700">
+          💡 Trả lời đúng liên tiếp tăng Combo (+20đ)
         </div>
       </div>
     </motion.aside>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Dices, Flame, RefreshCw, Trophy, Users, Shuffle, Grip, Disc3, GraduationCap } from 'lucide-react';
 import BlindBagCard from './BlindBagCard';
 import WheelMode from './WheelMode';
+import StudentWheel from './StudentWheel';
 import { SECTIONS, SECTION_LABEL } from '../data/questions';
 import { sound } from '../utils/sound';
 
@@ -102,6 +103,12 @@ export default function GameBoard({
                 }`}>
                 <Disc3 className="h-3.5 w-3.5" /> Vòng quay
               </button>
+              <button onClick={() => setMode('students')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition ${
+                  mode === 'students' ? 'bg-emerald-500 text-white' : 'text-slate-600 hover:bg-slate-100'
+                }`}>
+                <Users className="h-3.5 w-3.5" /> Gọi HS
+              </button>
             </div>
 
             <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400/20 px-3 py-2 text-xs font-extrabold text-amber-700">
@@ -160,7 +167,9 @@ export default function GameBoard({
         </div>
       </div>
 
-      {mode === 'wheel' ? (
+      {mode === 'students' ? (
+        <StudentWheel />
+      ) : mode === 'wheel' ? (
         <WheelMode items={wheelItems} section={section} results={results} score={score} onOpenBag={onOpenBag} />
       ) : (
         <div className="space-y-6">

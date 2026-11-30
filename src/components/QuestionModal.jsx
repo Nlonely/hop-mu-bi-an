@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, XCircle, Sparkles, HelpCircle, X, TimerReset, Zap, ShieldCheck, Gem, Target, Users, Share2 } from 'lucide-react';
+import { CheckCircle2, XCircle, Sparkles, HelpCircle, X, TimerReset, Zap, ShieldCheck, Gem, Target, Users, Share2, BookOpen } from 'lucide-react';
 import RoundTimer from './RoundTimer';
 
 const BUFF_ICONS = { Zap, ShieldCheck, Gem, Target };
 import { sound } from '../utils/sound';
+import { MCQ_DETAILS } from '../data/questions';
 
 const TIMER = 10;
 
@@ -18,6 +19,7 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
   const [showHelpMenu, setShowHelpMenu] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(TIMER);
   const [timedOut, setTimedOut] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
   const submittedRef = useRef(Boolean(existingResult));
 
   const applyHelp = useCallback((earned) => {
@@ -63,24 +65,10 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
 
   const handleTimeout = useCallback(() => {
     if (submittedRef.current) return;
-    submittedRef.current = true;
-    setSubmitted(true);
     setSecondsLeft(0);
     setTimedOut(true);
-    let earned = 0;
-    if (isTrueFalse) {
-      let correctCount = 0;
-      item.statements.forEach((st) => { if (tfAnswers[st.key] === st.answer) correctCount += 1; });
-      earned = [0, 25, 50, 100, 200][correctCount];
-      if (correctCount > 0 && buff?.id === 'double') earned *= 2;
-      if (buff?.id === 'bonus') earned += 50;
-      sound.playWrong();
-      onSubmitResult(item.id, { correct: correctCount >= 3, correctCount, earned, tfAnswers, shielded: false });
-    } else {
-      sound.playWrong();
-      onSubmitResult(item.id, { correct: false, earned, selected: null, shielded: false });
-    }
-  }, [isTrueFalse, item, tfAnswers, buff, onSubmitResult]);
+    sound.playClick();
+  }, []);
 
   useEffect(() => {
     if (submitted) return;
@@ -97,7 +85,7 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
       });
     }, 1000);
     return () => clearInterval(timer);
-  }, [submitted, isTrueFalse, selectedMcq, commitMcq, commitTf, item]);
+  }, [submitted, isTrueFalse, selectedMcq, commitMcq, commitTf, item, handleTimeout]);
 
   const handleUse5050 = () => {
     if (submitted || isTrueFalse || hiddenOptions.length > 0) return;
@@ -190,8 +178,8 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
               {timedOut && (
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
                   className="mb-4 rounded-2xl border border-rose-400/40 bg-gradient-to-r from-rose-500/15 to-orange-500/15 p-4 text-center">
-                  <div className="text-base font-extrabold text-rose-300">⏰ Hết thời gian!</div>
-                  <p className="mt-1 text-sm text-slate-300">Chúc may mắn lần sau — hãy đọc đáp án để ghi nhớ nhé.</p>
+                  <div className="text-base font-extrabold text-rose-300 animate-pulse">⏰ Hết thời gian suy nghĩ!</div>
+                  <p className="mt-1 text-sm text-slate-300">Hãy trả lời ngay — không trả lời sẽ tính 0 điểm.</p>
                 </motion.div>
               )}
               <div className="grid gap-3">
@@ -229,6 +217,26 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
                     <Sparkles className="h-4 w-4" /> Giải thích nhanh:
                   </div>
                   {item.explanation}
+                  <button
+                    onClick={() => setDetailOpen((v) => !v)}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-500/20"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {detailOpen ? 'Ẩn giải thích chi tiết' : 'Giải thích chi tiết'}
+                  </button>
+                  {detailOpen && (() => {
+                    const d = MCQ_DETAILS[item.id];
+                    return (
+                      <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                        className="mt-3 space-y-2 border-t border-emerald-400/20 pt-3 text-xs leading-relaxed text-emerald-100">
+                        <p><strong className="text-emerald-300">Đáp án đúng:</strong> {String.fromCharCode(65 + item.answer)}</p>
+                        {d && <p><strong className="text-emerald-300">Số liệu & thực tế 2026:</strong> {d.fact}</p>}
+                        {d && <p><strong className="text-emerald-300">Phân tích:</strong> {d.note}</p>}
+                        <p className="text-slate-300">Các phương án còn lại sai vì không đúng bản chất tổ chức lãnh thổ nông nghiệp bài 13.</p>
+                        <p className="text-slate-400">💡 Mẹo: nhớ từ khóa trọng tâm (vùng, thế mạnh, thâm canh, thị trường) để nhận diện đáp án nhanh.</p>
+                      </motion.div>
+                    );
+                  })()}
                 </div>
               )}
             </>
@@ -241,8 +249,8 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
               {timedOut && (
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
                   className="mt-4 rounded-2xl border border-rose-400/40 bg-gradient-to-r from-rose-500/15 to-orange-500/15 p-4 text-center">
-                  <div className="text-base font-extrabold text-rose-300">⏰ Hết thời gian!</div>
-                  <p className="mt-1 text-sm text-slate-300">Chúc may mắn lần sau — hãy xem đáp án để ghi nhớ nhé.</p>
+                  <div className="text-base font-extrabold text-rose-300 animate-pulse">⏰ Hết thời gian suy nghĩ!</div>
+                  <p className="mt-1 text-sm text-slate-300">Hãy chọn Đúng/Sai ngay cho 4 ý.</p>
                 </motion.div>
               )}
               <div className="mt-5 space-y-3">
@@ -288,6 +296,26 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
                   );
                 })}
               </div>
+              {submitted && (
+                <div className="mt-4 rounded-2xl border border-emerald-400/30 bg-gradient-to-br from-emerald-500/15 to-teal-500/10 p-4 text-sm text-emerald-200 shadow-lg shadow-emerald-500/5">
+                  <button
+                    onClick={() => setDetailOpen((v) => !v)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-extrabold text-emerald-300 transition hover:bg-emerald-500/20"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {detailOpen ? 'Ẩn giải thích chi tiết' : 'Giải thích chi tiết'}
+                  </button>
+                  {detailOpen && (
+                    <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
+                      className="mt-3 space-y-2 border-t border-emerald-400/20 pt-3 text-xs leading-relaxed text-emerald-100">
+                      <p><strong className="text-emerald-300">Nhận định đúng (a, c…):</strong> bám sát thông tin tư liệu và kiến thức xác thực.</p>
+                      <p><strong className="text-emerald-300">Nhận định sai (b, d…):</strong> bóp méo hoặc phủ định nội dung đã nêu, cần đối chiếu từng ý.</p>
+                      <p className="text-slate-300">Trong câu Đúng/Sai, mỗi ý độc lập — chấm điểm dựa trên số ý đúng (tối đa 4/4).</p>
+                      <p className="text-slate-400">💡 Mẹo: gạch chân từ khóa "không", "chỉ", "tuyệt đối" — chúng thường báo hiệu nhận định sai.</p>
+                    </motion.div>
+                  )}
+                </div>
+              )}
               {!submitted && (
                 <button onClick={() => commitTf()} disabled={!allTfChosen}
                   className="mt-5 w-full rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-105 disabled:opacity-40">

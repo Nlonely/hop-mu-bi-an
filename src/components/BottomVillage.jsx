@@ -146,29 +146,33 @@ export default function BottomVillage({ active = true }) {
         c.timer -= 0.016;
         if (c.timer <= 0) {
           const roll = Math.random();
-          if (roll < 0.4) c.mode = 'walk';
-          else if (roll < 0.5) c.mode = 'fight' && (c.fightTimer = 2);
-          else if (roll < 0.62) c.mode = 'fire';
-          else if (roll < 0.74) c.mode = 'build';
-          else if (roll < 0.88) c.mode = 'chat';
-          else c.mode = 'idle';
+          c.mode = 'walk';
+          if (roll < 0.45) c.mode = 'walk';
+          else if (roll < 0.55) { c.mode = 'fight'; c.fightTimer = 2.2; }
+          else if (roll < 0.66) c.mode = 'fire';
+          else if (roll < 0.77) c.mode = 'build';
+          else c.mode = 'chat';
           c.timer = 4 + Math.random() * 6;
           if (c.mode === 'walk') {
             c.dir = Math.random() > 0.5 ? 1 : -1;
-            c.x = Math.max(20, Math.min(W() - 20, c.x));
           } else if (c.mode === 'fire') {
             fire.active = true;
             fire.x = c.x;
             fire.timer = 4;
           }
         }
-        if (c.mode === 'walk') {
-          c.x += c.speed * c.dir * 60 * 0.016;
-          if (c.x < 15) { c.x = 15; c.dir = 1; }
-          if (c.x > W() - 15) { c.x = W() - 15; c.dir = -1; }
-        } else if (c.mode === 'fight' && c.fightTimer != null) {
+        // always move slowly
+        c.x += c.speed * c.dir * 30 * 0.016;
+        if (c.x < 15) { c.x = 15; c.dir = 1; }
+        if (c.x > W() - 15) { c.x = W() - 15; c.dir = -1; }
+        if (c.mode === 'fight' && c.fightTimer != null) {
           c.fightTimer -= 0.016;
-          if (c.fightTimer <= 0) c.mode = 'idle';
+          if (c.fightTimer <= 0) c.mode = 'walk';
+        }
+        if (c.mode !== 'fight' && c.mode !== 'fire' && c.mode !== 'build' && c.mode !== 'chat') {
+          const r2 = Math.random();
+          if (r2 < 0.3) c.mode = 'chat';
+          else if (r2 < 0.45) c.mode = 'build';
         }
         if (fire.active) {
           fire.timer -= 0.016;
@@ -239,15 +243,29 @@ export default function BottomVillage({ active = true }) {
           ctx.fillRect(c.x + 18, groundY - 14, 12, 14);
           ctx.fillRect(c.x + 15, groundY - 20, 18, 2);
         } else if (c.mode === 'chat') {
-          drawChar(ctx, c.x - 12, groundY, c.s, c.skin, c.shirt, c.pants, 0, 1, false, c.hair);
-          drawChar(ctx, c.x + 12, groundY, c.s, c.skin, c.shirt, c.pants, 0, -1, false, c.hair);
-          ctx.fillStyle = 'rgba(255,255,255,0.8)';
+          drawChar(ctx, c.x - 12, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase * 0.3, 1, false, c.hair);
+          drawChar(ctx, c.x + 12, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase * 0.3, -1, false, c.hair);
+          const bx = c.x;
+          const by = groundY - 38;
+          ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(c.x, groundY - 34, 9, 0, Math.PI * 2);
+          ctx.roundRect(bx - 16, by - 11, 32, 22, 10);
           ctx.fill();
-          ctx.fillStyle = 'rgba(30,41,59,0.8)';
-          ctx.fillRect(c.x - 5, groundY - 36, 10, 2);
-          ctx.fillRect(c.x - 3, groundY - 32, 6, 2);
+          // bubble tail
+          ctx.beginPath();
+          ctx.moveTo(bx - 4, by + 11);
+          ctx.lineTo(bx - 10, by + 18);
+          ctx.lineTo(bx + 3, by + 11);
+          ctx.closePath();
+          ctx.fill();
+          // typing dots
+          const d = Math.floor(t / 250) % 3;
+          for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = i === d ? '#3b82f6' : 'rgba(59,130,246,0.3)';
+            ctx.beginPath();
+            ctx.arc(bx - 7 + i * 7, by - 1, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+          }
         } else {
           drawChar(ctx, c.x, groundY, c.s, c.skin, c.shirt, c.pants, walkPhase, c.dir, false, c.hair);
         }

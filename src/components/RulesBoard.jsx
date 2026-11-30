@@ -4,11 +4,11 @@ import { X, Lightbulb, Gift, Timer, Trophy, Shield, Sparkles } from 'lucide-reac
 
 const RULES = [
   { icon: Gift, title: 'Xé túi mù', desc: 'Mỗi túi chứa 1 câu hỏi. Nhấn vào túi để xé và nhận Buff bí ẩn.' },
-  { icon: Timer, title: 'Đếm ngược 10 giây', desc: 'Khi mở câu hỏi, đồng hồ 10s xuất hiện, hết giờ tự chốt đáp án.' },
+  { icon: Timer, title: 'Đếm ngược 10 giây', desc: 'Khi mở câu hỏi, đồng hồ 10s xuất hiện để suy nghĩ. Hết giờ vẫn phải trả lời — không trả lời sẽ tính 0 điểm.' },
   { icon: Lightbulb, title: 'Trợ giúp 50/50', desc: 'Hỏi đội mình (đúng được 70đ) hoặc nhờ đội bạn trả lời giúp (điểm chia đôi). Chỉ cho câu Trắc nghiệm.' },
   { icon: Shield, title: 'Điểm & Combo', desc: 'Trắc nghiệm 100đ, Đúng/Sai tối đa 200đ. Trả lời đúng liên tiếp tăng Combo (+20đ).' },
-  { icon: Sparkles, title: 'Buff bí ẩn', desc: 'Nhân đôi điểm (x2), Lá chắn Combo hoặc Kho báu +50đ.' },
-  { icon: Trophy, title: 'Nâng cao', desc: 'Bật chế độ Nâng cao để mở 20 câu phân tích (đỏ/tím) trình độ đại học.' },
+  { icon: Sparkles, title: 'Buff bí ẩn', desc: '⚡ Nhân Đôi Điểm (x2): trả lời đúng nhận gấp đôi điểm. 🛡️ Lá Chắn Combo: giữ chuỗi combo khi chọn sai. 💎 Kho Báu: tặng ngay +50đ.' },
+  { icon: Trophy, title: 'Nâng cao', desc: 'Bật chế độ Nâng cao để mở 20 câu phân tích (đỏ/tím) trình độ đại học, kèm 3 câu Đúng/Sai nâng cao.' },
 ];
 
 export default function RulesBoard({ onClose }) {
