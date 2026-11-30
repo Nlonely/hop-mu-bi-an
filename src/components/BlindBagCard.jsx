@@ -17,27 +17,28 @@ export default function BlindBagCard({ item, isTrueFalse, result, highlighted, o
 
   return (
     <motion.button
-      initial={{ opacity: 0, scale: 0.9, y: 12 }}
+      initial={{ opacity: 0, scale: 0.88, y: 16 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
-      whileHover={opened ? {} : { y: -8, scale: 1.04, rotate: -1 }}
-      whileTap={opened ? {} : { scale: 0.95 }}
+      transition={{ duration: 0.4, ease: 'easeOut' }}
+      whileHover={opened ? {} : { y: -10, scale: 1.05, rotate: -1.5 }}
+      whileTap={opened ? {} : { scale: 0.94 }}
       onClick={() => onSelect(item)}
-      className={`foil-shine group relative flex flex-col justify-between overflow-hidden rounded-2xl border-2 bg-gradient-to-br p-4 text-left shadow-lg transition-all duration-300 ${
+      className={`foil-shine group relative flex flex-col justify-between overflow-hidden rounded-3xl border-2 bg-gradient-to-br p-4 text-left shadow-xl transition-all duration-300 ${
         opened ? 'border-slate-600 from-slate-800 to-slate-900 text-slate-300' : STYLE_MAP[styleKey]
       } ${highlighted ? 'ring-4 ring-amber-400 scale-105' : ''}`}
     >
-      <div className={`absolute -right-6 -top-6 h-16 w-16 rounded-full opacity-20 blur-xl transition-opacity ${
-        opened ? 'bg-slate-400' : 'bg-white'
+      <div className={`pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-25 blur-2xl transition-opacity duration-300 ${
+        opened ? 'bg-slate-400' : 'bg-white group-hover:opacity-50'
       }`} />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/10" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-black/15" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
       <div className={`relative flex items-center justify-between border-b border-dashed pb-2 text-[10px] font-extrabold uppercase tracking-wider ${
         opened ? 'border-slate-600' : isDarkText ? 'border-slate-900/25' : 'border-white/35'
       }`}>
         <span className="inline-flex items-center gap-1">
           {isTrueFalse ? <Crown className="h-3 w-3" /> : <Scissors className="h-3 w-3" />}
-          {isTrueFalse ? 'TÚI VÀNG Đ/S' : 'TÚI MÙ'}
+          {isTrueFalse ? 'TÚI VÀNG' : 'TÚI MÙ'}
         </span>
         <span className={`rounded px-1.5 py-0.5 ${
           opened ? 'bg-slate-700 text-slate-300' : isDarkText ? 'bg-slate-950/15 text-slate-950' : 'bg-white/25 text-white'
@@ -48,14 +49,19 @@ export default function BlindBagCard({ item, isTrueFalse, result, highlighted, o
 
       <div className="relative my-4 flex flex-col items-center text-center">
         {opened ? (
-          result.correct
-            ? <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-            : <XCircle className="h-10 w-10 text-rose-400" />
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 200, damping: 12 }}>
+            {result.correct
+              ? <CheckCircle2 className="h-10 w-10 text-emerald-400" />
+              : <XCircle className="h-10 w-10 text-rose-400" />}
+          </motion.div>
         ) : (
-          <div className={`flex h-14 w-14 items-center justify-center rounded-2xl font-display text-2xl font-extrabold shadow-inner transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${
-            isDarkText ? 'bg-white/60 text-slate-950' : 'bg-white/25 text-white backdrop-blur-sm'
+          <div className={`relative flex h-16 w-16 items-center justify-center rounded-2xl font-display text-2xl font-extrabold shadow-inner transition-all duration-300 group-hover:rotate-6 group-hover:scale-110 ${
+            isDarkText ? 'bg-white/60 text-slate-950' : 'bg-white/20 text-white backdrop-blur-sm'
           }`}>
             {isTrueFalse ? 'Đ/S' : item.number}
+            <div className={`pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-br from-white/40 to-transparent opacity-40 ${
+              opened ? '' : 'group-hover:opacity-60'
+            }`} />
           </div>
         )}
         <div className="mt-2 text-xs font-extrabold">
@@ -63,7 +69,7 @@ export default function BlindBagCard({ item, isTrueFalse, result, highlighted, o
         </div>
         <div className="mt-0.5 line-clamp-1 text-[11px] font-medium opacity-80">{item.topic}</div>
         {item.section && (
-          <div className={`mt-1 inline-flex rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${
+          <div className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide ${
             isDarkText ? 'bg-slate-950/15 text-slate-950' : 'bg-black/20 text-white'
           }`}>
             Phần {item.section.slice(-1)}
@@ -77,7 +83,7 @@ export default function BlindBagCard({ item, isTrueFalse, result, highlighted, o
         ) : (
           <span className="inline-flex items-center gap-1"><Sparkles className="h-3 w-3" /> Nhấn để xé</span>
         )}
-        <span>{isTrueFalse ? '200đ' : '100đ'}</span>
+        <span className={opened ? 'text-slate-400' : isDarkText ? 'text-slate-950/70' : 'text-white/85'}>{isTrueFalse ? '200đ' : '100đ'}</span>
       </div>
     </motion.button>
   );

@@ -17,6 +17,7 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
   const [helpMode, setHelpMode] = useState(null);
   const [showHelpMenu, setShowHelpMenu] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(TIMER);
+  const [timedOut, setTimedOut] = useState(false);
   const submittedRef = useRef(Boolean(existingResult));
 
   const applyHelp = useCallback((earned) => {
@@ -60,6 +61,27 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
     onSubmitResult(item.id, { correct: isWin, correctCount, earned, tfAnswers, shielded: !isWin && buff?.id === 'shield' });
   }, [item, tfAnswers, buff, onSubmitResult, applyHelp]);
 
+  const handleTimeout = useCallback(() => {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+    setSubmitted(true);
+    setSecondsLeft(0);
+    setTimedOut(true);
+    let earned = 0;
+    if (isTrueFalse) {
+      let correctCount = 0;
+      item.statements.forEach((st) => { if (tfAnswers[st.key] === st.answer) correctCount += 1; });
+      earned = [0, 25, 50, 100, 200][correctCount];
+      if (correctCount > 0 && buff?.id === 'double') earned *= 2;
+      if (buff?.id === 'bonus') earned += 50;
+      sound.playWrong();
+      onSubmitResult(item.id, { correct: correctCount >= 3, correctCount, earned, tfAnswers, shielded: false });
+    } else {
+      sound.playWrong();
+      onSubmitResult(item.id, { correct: false, earned, selected: null, shielded: false });
+    }
+  }, [isTrueFalse, item, tfAnswers, buff, onSubmitResult]);
+
   useEffect(() => {
     if (submitted) return;
     const timer = setInterval(() => {
@@ -67,12 +89,8 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
         const next = prev - 1;
         if (next <= 0) {
           clearInterval(timer);
-          if (!isTrueFalse) {
-            if (selectedMcq !== null) commitMcq(selectedMcq, true);
-            else commitMcq(item.answer, true);
-          } else {
-            commitTf(true);
-          }
+          if (!isTrueFalse && selectedMcq !== null) commitMcq(selectedMcq, true);
+          else handleTimeout();
           return 0;
         }
         return next;
@@ -169,6 +187,13 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
                 </div>
                 <h2 className="font-display text-lg font-extrabold leading-snug sm:text-xl">{item.question}</h2>
               </div>
+              {timedOut && (
+                <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                  className="mb-4 rounded-2xl border border-rose-400/40 bg-gradient-to-r from-rose-500/15 to-orange-500/15 p-4 text-center">
+                  <div className="text-base font-extrabold text-rose-300">⏰ Hết thời gian!</div>
+                  <p className="mt-1 text-sm text-slate-300">Chúc may mắn lần sau — hãy đọc đáp án để ghi nhớ nhé.</p>
+                </motion.div>
+              )}
               <div className="grid gap-3">
                 {item.options.map((opt, idx) => {
                   if (hiddenOptions.includes(idx)) return null;
@@ -213,6 +238,13 @@ export default function QuestionModal({ item, isTrueFalse, buff, existingResult,
                 <div className="mb-1 text-xs font-extrabold uppercase tracking-wider text-amber-400">Tư liệu đề bài</div>
                 {item.passage}
               </div>
+              {timedOut && (
+                <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
+                  className="mt-4 rounded-2xl border border-rose-400/40 bg-gradient-to-r from-rose-500/15 to-orange-500/15 p-4 text-center">
+                  <div className="text-base font-extrabold text-rose-300">⏰ Hết thời gian!</div>
+                  <p className="mt-1 text-sm text-slate-300">Chúc may mắn lần sau — hãy xem đáp án để ghi nhớ nhé.</p>
+                </motion.div>
+              )}
               <div className="mt-5 space-y-3">
                 {item.statements.map((st) => {
                   const chosen = tfAnswers[st.key];

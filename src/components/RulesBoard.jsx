@@ -5,7 +5,7 @@ import { X, Lightbulb, Gift, Timer, Trophy, Shield, Sparkles } from 'lucide-reac
 const RULES = [
   { icon: Gift, title: 'Xé túi mù', desc: 'Mỗi túi chứa 1 câu hỏi. Nhấn vào túi để xé và nhận Buff bí ẩn.' },
   { icon: Timer, title: 'Đếm ngược 10 giây', desc: 'Khi mở câu hỏi, đồng hồ 10s xuất hiện, hết giờ tự chốt đáp án.' },
-  { icon: Lightbulb, title: 'Trợ giúp 50/50', desc: 'Loại 2 phương án sai (chỉ cho câu Trắc nghiệm, mỗi câu dùng 1 lần).' },
+  { icon: Lightbulb, title: 'Trợ giúp 50/50', desc: 'Hỏi đội mình (đúng được 70đ) hoặc nhờ đội bạn trả lời giúp (điểm chia đôi). Chỉ cho câu Trắc nghiệm.' },
   { icon: Shield, title: 'Điểm & Combo', desc: 'Trắc nghiệm 100đ, Đúng/Sai tối đa 200đ. Trả lời đúng liên tiếp tăng Combo (+20đ).' },
   { icon: Sparkles, title: 'Buff bí ẩn', desc: 'Nhân đôi điểm (x2), Lá chắn Combo hoặc Kho báu +50đ.' },
   { icon: Trophy, title: 'Nâng cao', desc: 'Bật chế độ Nâng cao để mở 20 câu phân tích (đỏ/tím) trình độ đại học.' },

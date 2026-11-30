@@ -100,7 +100,7 @@ function SwirlParticles({ count = 60 }) {
   );
 }
 
-function MinecraftCharacter({ position, skin = '#e8c39e', shirt = '#22c55e', pants = '#3b82f6', speed = 0.6 }) {
+function MinecraftCharacter({ position, scale = 0.7, skin = '#e8c39e', shirt = '#22c55e', pants = '#3b82f6', speed = 0.6, walkRange = 6, phase = 0 }) {
   const group = useRef();
   const legL = useRef();
   const legR = useRef();
@@ -108,16 +108,16 @@ function MinecraftCharacter({ position, skin = '#e8c39e', shirt = '#22c55e', pan
   const armR = useRef();
 
   useFrame((state) => {
-    const t = state.clock.elapsedTime;
+    const t = state.clock.elapsedTime + phase;
     if (!group.current) return;
-    group.current.position.x = position[0] + Math.sin(t * speed) * 2.5;
-    group.current.position.z = position[2] + Math.cos(t * speed * 0.7) * 1.5;
-    group.current.rotation.y = Math.cos(t * speed) * 0.6;
-    const swing = Math.sin(t * speed * 6) * 0.6;
+    group.current.position.x = position[0] + Math.sin(t * speed) * walkRange * 0.5;
+    group.current.position.z = position[2] + Math.cos(t * speed * 0.6) * walkRange * 0.35;
+    group.current.rotation.y = Math.cos(t * speed) * 0.5;
+    const swing = Math.sin(t * speed * 8) * 0.7;
     if (legL.current) legL.current.rotation.x = swing;
     if (legR.current) legR.current.rotation.x = -swing;
-    if (armL.current) armL.current.rotation.x = -swing * 0.8;
-    if (armR.current) armR.current.rotation.x = swing * 0.8;
+    if (armL.current) armL.current.rotation.x = -swing * 0.85;
+    if (armR.current) armR.current.rotation.x = swing * 0.85;
   });
 
   const box = (size, color, y, x = 0, z = 0) => (
@@ -128,18 +128,24 @@ function MinecraftCharacter({ position, skin = '#e8c39e', shirt = '#22c55e', pan
   );
 
   return (
-    <group ref={group} position={position} scale={0.7}>
-      <group ref={legL} position={[-0.22, 0.6, 0]}>{box(0.42, pants, 0)}</group>
-      <group ref={legR} position={[0.22, 0.6, 0]}>{box(0.42, pants, 0)}</group>
-      <mesh position={[0, 1.35, 0]}>{box(0.9, shirt, 0)}</mesh>
-      <group ref={armL} position={[-0.65, 1.5, 0]}>{box(0.34, skin, 0)}</group>
-      <group ref={armR} position={[0.65, 1.5, 0]}>{box(0.34, skin, 0)}</group>
-      <mesh position={[0, 2.15, 0]}>{box(0.7, skin, 0)}</mesh>
-      <mesh position={[0, 2.45, -0.32]}>{box(0.12, '#000000', 0)}</mesh>
-      <mesh position={[0, 2.35, -0.34]}>{box(0.1, '#000000', 0)}</mesh>
-      <mesh position={[-0.12, 2.5, -0.34]}>{box(0.08, '#000000', 0)}</mesh>
-      <mesh position={[0.12, 2.5, -0.34]}>{box(0.08, '#000000', 0)}</mesh>
-      <mesh position={[0, 2.18, -0.32]}>{box(0.16, '#a67c52', 0)}</mesh>
+    <group>
+      <group ref={group} position={position} scale={scale}>
+        <group ref={legL} position={[-0.22, 0.6, 0]}>{box(0.42, pants, 0)}</group>
+        <group ref={legR} position={[0.22, 0.6, 0]}>{box(0.42, pants, 0)}</group>
+        <mesh position={[0, 1.35, 0]}>{box(0.9, shirt, 0)}</mesh>
+        <group ref={armL} position={[-0.65, 1.5, 0]}>{box(0.34, skin, 0)}</group>
+        <group ref={armR} position={[0.65, 1.5, 0]}>{box(0.34, skin, 0)}</group>
+        <mesh position={[0, 2.15, 0]}>{box(0.7, skin, 0)}</mesh>
+        <mesh position={[0, 2.45, -0.32]}>{box(0.12, '#000000', 0)}</mesh>
+        <mesh position={[0, 2.35, -0.34]}>{box(0.1, '#000000', 0)}</mesh>
+        <mesh position={[-0.12, 2.5, -0.34]}>{box(0.08, '#000000', 0)}</mesh>
+        <mesh position={[0.12, 2.5, -0.34]}>{box(0.08, '#000000', 0)}</mesh>
+        <mesh position={[0, 2.18, -0.32]}>{box(0.16, '#a67c52', 0)}</mesh>
+      </group>
+      <mesh position={[position[0], -2.2, position[2]]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.7 * scale, 16]} />
+        <meshBasicMaterial color="#1a0f05" transparent opacity={0.35} />
+      </mesh>
     </group>
   );
 }
@@ -199,8 +205,13 @@ export default function ThreeScene({ showHeroBox = true, highMotion = true, onPe
       >
         <hemisphereLight intensity={0.7} color="#fff1d6" groundColor="#8a6d45" />
         <directionalLight position={[-8, 14, 8]} intensity={1.1} color="#ffd9a0" />
-        <MinecraftCharacter position={[-5, -2.1, 2]} skin="#e8c39e" shirt="#22c55e" pants="#3b82f6" speed={0.5} />
-        <MinecraftCharacter position={[4, -2.1, -1]} skin="#e8b48a" shirt="#f59e0b" pants="#8b5cf6" speed={0.7} />
+        <MinecraftCharacter position={[-5, -2.1, 2]} skin="#e8c39e" shirt="#22c55e" pants="#3b82f6" speed={0.5} walkRange={7} />
+        <MinecraftCharacter position={[4, -2.1, -1]} skin="#e8b48a" shirt="#f59e0b" pants="#8b5cf6" speed={0.7} walkRange={8} />
+        <MinecraftCharacter position={[-8, -2.1, -3]} scale={0.45} skin="#f0c8a0" shirt="#ef4444" pants="#3b82f6" speed={0.9} walkRange={9} phase={1} />
+        <MinecraftCharacter position={[9, -2.1, -2]} scale={0.4} skin="#d9a066" shirt="#8b5cf6" pants="#22c55e" speed={1.1} walkRange={7} phase={2} />
+        <MinecraftCharacter position={[0, -2.1, 4]} scale={0.35} skin="#e8c39e" shirt="#f59e0b" pants="#64748b" speed={1.3} walkRange={6} phase={3} />
+        <MinecraftCharacter position={[-12, -2.1, -5]} scale={0.5} skin="#c98d5e" shirt="#0ea5e9" pants="#ef4444" speed={0.8} walkRange={10} phase={4} />
+        <MinecraftCharacter position={[6, -2.1, -6]} scale={0.38} skin="#e8b48a" shirt="#22c55e" pants="#f59e0b" speed={1.2} walkRange={5} phase={5} />
         {showHeroBox && (
           <>
             <GoldMysteryBox pulse={pulseRef} />

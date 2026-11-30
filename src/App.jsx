@@ -7,6 +7,8 @@ import UnboxingModal from './components/UnboxingModal';
 import QuestionModal from './components/QuestionModal';
 import ResultModal from './components/ResultModal';
 import RulesBoard from './components/RulesBoard';
+import ProgressPopup from './components/ProgressPopup';
+import BottomVillage from './components/BottomVillage';
 import { BG_THEMES } from './data/themes';
 import { MCQ_QUESTIONS, ADVANCED_QUESTIONS, TF_SETS, MYSTERY_BUFFS } from './data/questions';
 import { sound } from './utils/sound';
@@ -16,7 +18,7 @@ export default function App() {
   const [theme, setTheme] = useState(BG_THEMES[0]);
   const [highMotion, setHighMotion] = useState(true);
   const [muted, setMuted] = useState(false);
-  const [uiStyle, setUiStyle] = useState('default');
+  const [uiStyle, setUiStyle] = useState('liquid');
   const [tfSetKey, setTfSetKey] = useState('main');
   const [advancedMode, setAdvancedMode] = useState(false);
   const [results, setResults] = useState({});
@@ -100,6 +102,7 @@ export default function App() {
           onPerfChange={() => setHighMotion(false)}
         />
       )}
+      <BottomVillage active />
       <div className="relative z-10">
         {view === 'welcome' ? (
           <WelcomeScreen
@@ -145,6 +148,12 @@ export default function App() {
               onOpenBag={handleOpenBag}
               onShowSummary={() => setShowSummary(true)}
               onReset={handleReset}
+            />
+            <ProgressPopup
+              openedCount={Object.keys(results).length}
+              totalCount={totalCount}
+              score={score}
+              combo={combo}
             />
           </>
         )}
